@@ -5,8 +5,8 @@
     </div>
     <button (click)="load(true)"
         class="p-2 rounded-xl text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition-all border border-transparent hover:border-blue-100"
-        title="Refresh Policies" [disabled]="loading">
-        <i class="fa-solid fa-arrows-rotate" [class.animate-spin]="loading"></i>
+        title="Refresh Policies" [disabled]="loading()">
+        <i class="fa-solid fa-arrows-rotate" [class.animate-spin]="loading()"></i>
     </button>
 </div>
 
@@ -17,7 +17,7 @@
 </div>
 }
 
-@if (loading) {
+@if (loading()) {
 <div class="flex items-center justify-center gap-3 p-16 bg-white rounded-2xl border border-gray-100 shadow-sm">
     <span class="inline-block w-7 h-7 border-[3px] border-blue-200 border-t-blue-600 rounded-full animate-spin"></span>
     <p class="text-sm text-gray-400">Loading policies...</p>

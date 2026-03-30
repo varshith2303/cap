@@ -250,6 +250,7 @@
                         <th class="px-4 py-3.5 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Admission</th>
                         <th class="px-4 py-3.5 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Discharge</th>
                         <th class="px-4 py-3.5 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Status</th>
+                        <th class="px-4 py-3.5 text-left text-xs font-bold text-gray-400 uppercase tracking-wider">Rejection Reason</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -299,6 +300,13 @@
                                 <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
                                 {{ c.status }}
                             </span>
+                        </td>
+                        <td class="px-4 py-3.5">
+                            @if (c.status === 'REJECTED' && c.rejectionReason) {
+                            <span class="text-xs text-red-600 font-medium leading-snug block max-w-[200px]">{{ c.rejectionReason }}</span>
+                            } @else {
+                            <span class="text-gray-400 text-xs">—</span>
+                            }
                         </td>
                     </tr>
                     }

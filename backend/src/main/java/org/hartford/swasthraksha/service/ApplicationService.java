@@ -33,6 +33,9 @@ public class ApplicationService {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private EmailService emailService;
+
     public Application apply(ApplicationRequest a, String email) {
         Policy p = policyRepository.getByPolicyCode(a.getPolicyCode());
         double coverageAmount = a.getRequestedCoverage();
@@ -254,7 +257,7 @@ public class ApplicationService {
         return applicationRepository.save(app);
     }
 
-    public Application updateApplicationStatus(Long id, String status, Double finalPremium, String underwriterEmail) {
+    public Application updateApplicationStatus(Long id, String status, Double finalPremium, String rejectionReason, String underwriterEmail) {
         Application app = applicationRepository.findById(id).orElse(null);
         if (app == null) {
             throw new RuntimeException("Application not found");
@@ -289,10 +292,25 @@ public class ApplicationService {
             }
         }
 
+        if (requestedStatus == ApplicationStatus.REJECTED) {
+            app.setRejectionReason(rejectionReason);
+        }
+
         Users underwriter = userRepository.findByEmail(underwriterEmail);
         app.setDecidedBy(underwriter);
 
-        return applicationRepository.save(app);
+        Application saved = applicationRepository.save(app);
+
+        if (requestedStatus == ApplicationStatus.REJECTED) {
+            emailService.sendApplicationRejectionEmail(
+                    saved.getUser().getEmail(),
+                    saved.getUser().getUsername(),
+                    saved.getApplicationNumber(),
+                    rejectionReason
+            );
+        }
+
+        return saved;
     }
 
     /**

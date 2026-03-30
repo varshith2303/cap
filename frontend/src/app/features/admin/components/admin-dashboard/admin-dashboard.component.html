@@ -1,0 +1,154 @@
+<div class="dashboard-root">
+
+  <!-- ── Loading skeleton ─────────────────────────────────────────────── -->
+  @if (loading()) {
+  <div class="loading-wrap">
+    <span class="spinner"></span>
+    <p class="loading-text">Loading dashboard data…</p>
+  </div>
+  }
+
+  <!-- ── Error banner ─────────────────────────────────────────────────── -->
+  @if (!loading() && error()) {
+  <div class="error-banner">
+    <i class="fa-solid fa-circle-exclamation"></i>
+    {{ error() }}
+    <button class="retry-btn" (click)="loadAll()">Retry</button>
+  </div>
+  }
+
+  @if (!loading() && !error()) {
+
+  <!-- ══════════════════════════════════════════════════════════════════ -->
+  <!--  SECTION 1 — FINANCIAL SUMMARY CARDS                              -->
+  <!-- ══════════════════════════════════════════════════════════════════ -->
+  <div class="section-header">
+    <div class="section-icon blue">
+      <i class="fa-solid fa-indian-rupee-sign"></i>
+    </div>
+    <div>
+      <h2 class="section-title">Financial Summary</h2>
+      <p class="section-sub">Lifetime revenue based on all successful payments</p>
+    </div>
+  </div>
+
+  <div class="cards-grid">
+
+    <!-- Total Premiums -->
+    <div class="stat-card premium">
+      <div class="card-icon-wrap premium-icon">
+        <i class="fa-solid fa-arrow-trend-up"></i>
+      </div>
+      <div class="card-body">
+        <span class="card-label">Total Premiums Collected</span>
+        <span class="card-value">{{ formatCurrency(summary()?.totalPremium) }}</span>
+        <span class="card-badge green">SUCCESS payments</span>
+      </div>
+    </div>
+
+    <!-- Total Payouts -->
+    <div class="stat-card payout">
+      <div class="card-icon-wrap payout-icon">
+        <i class="fa-solid fa-hand-holding-dollar"></i>
+      </div>
+      <div class="card-body">
+        <span class="card-label">Total Claim Payouts</span>
+        <span class="card-value">{{ formatCurrency(summary()?.totalPayout) }}</span>
+        <span class="card-badge red">CLAIM_PAYOUT • SUCCESS</span>
+      </div>
+    </div>
+
+    <!-- Net Amount -->
+    <div class="stat-card" [class.net-positive]="netIsPositive" [class.net-negative]="!netIsPositive">
+      <div class="card-icon-wrap" [class.net-pos-icon]="netIsPositive" [class.net-neg-icon]="!netIsPositive">
+        <i [class]="'fa-solid ' + (netIsPositive ? 'fa-scale-balanced' : 'fa-triangle-exclamation')"></i>
+      </div>
+      <div class="card-body">
+        <span class="card-label">Net Balance</span>
+        <span class="card-value" [style.color]="netIsPositive ? '#059669' : '#dc2626'">
+          {{ formatCurrency(summary()?.netAmount) }}
+        </span>
+        <span class="card-badge" [class.green]="netIsPositive" [class.red]="!netIsPositive">
+          Premiums − Payouts
+        </span>
+      </div>
+    </div>
+
+  </div>
+
+  } <!-- end @if(!loading && !error) -->
+
+  <!-- ══════════════════════════════════════════════════════════════════ -->
+  <!--  SECTION 2 — 6-MONTH TREND CHART (Moved outside main loading)     -->
+  <!-- ══════════════════════════════════════════════════════════════════ -->
+  <div class="section-header" style="margin-top: 2rem;">
+    <div class="section-icon indigo">
+      <i class="fa-solid fa-chart-bar"></i>
+    </div>
+    <div>
+      <h2 class="section-title">6-Month Financial Comparison</h2>
+      <p class="section-sub">Monthly premiums collected vs claim payouts (SUCCESS only)</p>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    @if (chartLoading()) {
+    <div class="chart-loading">
+      <span class="chart-spinner"></span>
+      <p class="chart-loading-text">Loading chart data…</p>
+    </div>
+    }
+
+    @if (trends().length === 0 && !chartLoading()) {
+    <div class="empty-chart">
+      <i class="fa-solid fa-chart-simple"></i>
+      <p>No payment data available for the last 6 months.</p>
+    </div>
+    }
+
+    <!-- Canvas is now ALWAYS in the DOM, just hidden during load or if no data -->
+    <div class="chart-wrap" [hidden]="chartLoading() || trends().length === 0">
+      <canvas #trendChart id="trendChart"></canvas>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════ -->
+  <!--  SECTION 3 — PENDING PAYOUT INSIGHTS                              -->
+  <!-- ══════════════════════════════════════════════════════════════════ -->
+  <div class="section-header" style="margin-top: 2rem;">
+    <div class="section-icon amber">
+      <i class="fa-solid fa-hourglass-half"></i>
+    </div>
+    <div>
+      <h2 class="section-title">Pending Payout Insights</h2>
+      <p class="section-sub">Claim payouts awaiting admin processing</p>
+    </div>
+  </div>
+
+  <div class="pending-grid">
+
+    <div class="pending-card">
+      <div class="pending-icon-bg amount-icon">
+        <i class="fa-solid fa-clock-rotate-left"></i>
+      </div>
+      <div class="pending-body">
+        <span class="pending-label">Pending Amount</span>
+        <span class="pending-value amber-val">{{ formatCurrency(pending()?.pendingAmount) }}</span>
+        <span class="pending-note">Total awaiting disbursement</span>
+      </div>
+    </div>
+
+    <div class="pending-card">
+      <div class="pending-icon-bg count-icon">
+        <i class="fa-solid fa-list-check"></i>
+      </div>
+      <div class="pending-body">
+        <span class="pending-label">Pending Claims Count</span>
+        <span class="pending-value blue-val">{{ pending()?.pendingClaimsCount ?? 0 }}</span>
+        <span class="pending-note">Records with PENDING status</span>
+      </div>
+    </div>
+
+  </div>
+
+</div>

@@ -135,6 +135,38 @@ public class Claim {
         this.patient = patient;
     }
 
+    public Integer getFraudScore() {
+        return fraudScore;
+    }
+
+    public void setFraudScore(Integer fraudScore) {
+        this.fraudScore = fraudScore;
+    }
+
+    public String getRiskLevel() {
+        return riskLevel;
+    }
+
+    public void setRiskLevel(String riskLevel) {
+        this.riskLevel = riskLevel;
+    }
+
+    public String getAnalystSummary() {
+        return analystSummary;
+    }
+
+    public void setAnalystSummary(String analystSummary) {
+        this.analystSummary = analystSummary;
+    }
+
+    public String getDetectedPatterns() {
+        return detectedPatterns;
+    }
+
+    public void setDetectedPatterns(String detectedPatterns) {
+        this.detectedPatterns = detectedPatterns;
+    }
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -175,4 +207,13 @@ public class Claim {
     @ManyToOne
     @JoinColumn(name = "member_id")
     private PolicyMember patient;
+
+    private Integer fraudScore;
+    private String riskLevel;
+
+    @Column(columnDefinition = "TEXT")
+    private String analystSummary;
+
+    @Column(columnDefinition = "TEXT")
+    private String detectedPatterns;
 }

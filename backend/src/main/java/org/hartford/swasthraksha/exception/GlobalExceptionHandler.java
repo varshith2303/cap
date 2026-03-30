@@ -43,4 +43,9 @@ public class GlobalExceptionHandler {
                 body.put("message", message != null ? message : "An unexpected error occurred");
                 return ResponseEntity.status(status).body(body);
         }
+        
+        @ExceptionHandler(GeminiApiException.class)
+        public ResponseEntity<String> handleGeminiApiException(GeminiApiException ex) {
+            return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body("AI service unavailable");
+        }
 }

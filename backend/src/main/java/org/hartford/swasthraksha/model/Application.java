@@ -45,6 +45,48 @@ public class Application {
 
     private String planType; // "INDIVIDUAL" or "FAMILY"
 
+    private Boolean aiFlagged = false;
+
+    @Column(columnDefinition = "TEXT")
+    private String aiRemarks;
+
+    private String systemRecommendation;
+
+    @Column(columnDefinition = "TEXT")
+    private String rejectionReason;
+
+    public Boolean getAiFlagged() {
+        return aiFlagged;
+    }
+
+    public void setAiFlagged(Boolean aiFlagged) {
+        this.aiFlagged = aiFlagged;
+    }
+
+    public String getAiRemarks() {
+        return aiRemarks;
+    }
+
+    public void setAiRemarks(String aiRemarks) {
+        this.aiRemarks = aiRemarks;
+    }
+
+    public String getSystemRecommendation() {
+        return systemRecommendation;
+    }
+
+    public void setSystemRecommendation(String systemRecommendation) {
+        this.systemRecommendation = systemRecommendation;
+    }
+
+    public String getRejectionReason() {
+        return rejectionReason;
+    }
+
+    public void setRejectionReason(String rejectionReason) {
+        this.rejectionReason = rejectionReason;
+    }
+
     public List<PolicyMember> getMembers() {
         return members;
     }

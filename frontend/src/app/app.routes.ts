@@ -4,6 +4,7 @@ import { adminGuard } from './guards/admin.guard';
 import { underwriterGuard } from './guards/underwriter.guard';
 import { claimsOfficerGuard } from './guards/claims-officer.guard';
 import { guestGuard } from './guards/guest.guard';
+import { applicantGuard } from './guards/applicant.guard';
 
 export const routes: Routes = [
     {
@@ -27,7 +28,7 @@ export const routes: Routes = [
         path: 'dashboard',
         loadComponent: () =>
             import('./features/user-dashboard/components/dashboard/dashboard.component').then(m => m.DashboardComponent),
-        canActivate: [authGuard]
+        canActivate: [applicantGuard]
     },
     {
         path: 'admin',

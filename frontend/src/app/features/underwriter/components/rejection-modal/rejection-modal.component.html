@@ -1,0 +1,63 @@
+@if (isOpen) {
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 backdrop-blur-sm transition-opacity" style="animation: fadeIn 0.15s ease-out;">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden transform transition-all" style="animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);">
+    <!-- Header -->
+    <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between" style="background:#fef2f2;">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full flex items-center justify-center bg-red-100 text-red-600">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <div>
+          <h2 class="text-lg font-bold text-gray-900">Reject Application</h2>
+          <p class="text-[0.7rem] font-medium text-gray-500 uppercase tracking-widest">{{ application?.applicationNumber || 'Unknown' }}</p>
+        </div>
+      </div>
+      <button (click)="onClose()" class="text-gray-400 hover:text-gray-600 transition-colors">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+    </div>
+
+    <!-- Body -->
+    <div class="p-6">
+      <p class="text-sm text-gray-600 mb-4">
+        You are about to reject the health insurance application for 
+        <strong class="text-gray-900">{{ application?.user?.email }}</strong>. 
+        This action will notify the applicant via email. Please provide a clear and professional reason for this decision in order to proceed.
+      </p>
+      
+      <div class="flex flex-col gap-2">
+        <label for="reject-reason" class="text-[0.8rem] font-bold text-gray-700">Reason for Rejection <span class="text-red-500">*</span></label>
+        <textarea id="reject-reason" [(ngModel)]="rejectionReason"
+          rows="4" 
+          placeholder="E.g., Based on the provided medical history and BMI, the applicant exceeds the maximum risk threshold for this particular policy plan..."
+          class="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-red-500/20 focus:border-red-500 transition-all outline-none resize-none bg-gray-50 hover:bg-white"></textarea>
+        @if (rejectionReason.length > 0 && rejectionReason.trim().length < 10) {
+          <p class="text-xs text-red-500 font-medium mt-1"><i class="fa-solid fa-circle-exclamation mr-1"></i>Please provide a more detailed reason (at least 10 characters).</p>
+        }
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="px-6 py-4 bg-gray-50 border-t border-gray-100 flex justify-end gap-3">
+      <button (click)="onClose()" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-gray-600 border border-gray-200 bg-white hover:bg-gray-50 transition-all">Cancel</button>
+      <button (click)="onConfirm()" 
+        [disabled]="rejectionReason.trim().length < 10"
+        class="px-5 py-2.5 rounded-xl text-sm font-bold text-white transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none"
+        style="background: linear-gradient(135deg, #dc2626, #ef4444);">
+        <i class="fa-solid fa-paper-plane text-xs mr-2"></i> Confirm Rejection
+      </button>
+    </div>
+  </div>
+</div>
+}
+
+<style>
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes slideUp {
+  from { transform: translateY(10px) scale(0.98); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+</style>

@@ -12,6 +12,8 @@ import { MyApplicationsComponent } from '../my-applications/my-applications.comp
 import { MyPoliciesComponent } from '../my-policies/my-policies.component';
 import { PolicyCatalogComponent } from '../policy-catalog/policy-catalog.component';
 import { MyClaimsComponent } from '../my-claims/my-claims.component';
+import { MyPaymentsComponent } from '../my-payments/my-payments.component';
+import { ChatbotComponent } from '../chatbot/chatbot.component';
 
 @Component({
   selector: 'app-dashboard',
@@ -24,14 +26,16 @@ import { MyClaimsComponent } from '../my-claims/my-claims.component';
     MyApplicationsComponent,
     MyPoliciesComponent,
     PolicyCatalogComponent,
-    MyClaimsComponent
+    MyClaimsComponent,
+    MyPaymentsComponent,
+    ChatbotComponent
   ],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css'
 })
 export class DashboardComponent implements OnInit {
   userEmail = '';
-  activeTab: 'apply' | 'my-applications' | 'policies' | 'my-policies' | 'my-claims' = 'apply';
+  activeTab: 'apply' | 'my-applications' | 'policies' | 'my-policies' | 'my-claims' | 'my-payments' | 'chatbot' = 'apply';
 
   // Shared Data (State)
   policies = signal<Policy[]>([]);

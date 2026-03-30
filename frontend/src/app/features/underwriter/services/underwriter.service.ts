@@ -24,6 +24,10 @@ export interface Application {
     riskScore?: number;
     proposedPremium?: number;
     finalPremium?: number;
+    rejectionReason?: string;
+    aiFlagged?: boolean;
+    aiRemarks?: string;
+    systemRecommendation?: string;
     members?: { id: number; name: string; age: number; bmi: number; smoker: boolean; existingDiseases?: string; relationship?: string }[];
     policy: Policy;
     user: {
@@ -41,6 +45,7 @@ export interface Application {
 export interface UnderwriterDecision {
     status: 'APPROVED' | 'REJECTED';
     finalPremium?: number;
+    rejectionReason?: string;
 }
 
 @Injectable({

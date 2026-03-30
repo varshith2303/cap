@@ -102,4 +102,8 @@ export class AuthService {
     isClaimsOfficer(): boolean {
         return this.getRole()?.toLowerCase() === 'claims_officer';
     }
+
+    isApplicant(): boolean {
+        return this.getRole()?.toUpperCase() === 'APPLICANT';
+    }
 }

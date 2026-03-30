@@ -1,0 +1,92 @@
+<div class="mb-6 flex items-center justify-between">
+    <div>
+        <h1 class="text-2xl font-extrabold text-gray-900 tracking-tight mb-1">My Payments</h1>
+        <p class="text-sm text-gray-500">Track all your policy premium payments and claim payouts.</p>
+    </div>
+    <button (click)="loadPayments()"
+        class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-gray-600 bg-white border border-gray-200 shadow-sm hover:bg-gray-50 transition-all duration-200"
+        [disabled]="loading()">
+        <i class="fa-solid fa-arrows-rotate" [class.animate-spin]="loading()"></i>
+        Refresh
+    </button>
+</div>
+
+@if (error()) {
+<div class="p-4 mb-6 rounded-xl flex items-center gap-3"
+    style="background: #fef2f2; border: 1px solid #fecaca; color: #dc2626;">
+    <i class="fa-solid fa-circle-exclamation"></i>
+    <span class="text-sm font-medium">{{ error() }}</span>
+</div>
+}
+
+@if (loading()) {
+<div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-24 flex flex-col items-center justify-center gap-4">
+    <div class="w-10 h-10 border-4 border-blue-100 border-t-blue-600 rounded-full animate-spin"></div>
+    <p class="text-sm text-gray-400 font-medium">Fetching payment history...</p>
+</div>
+} @else if (payments().length === 0) {
+<div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-24 flex flex-col items-center justify-center gap-4 text-gray-400">
+    <i class="fa-solid fa-receipt text-5xl mb-2 opacity-20"></i>
+    <p class="text-base font-bold text-gray-700">No Payments Found</p>
+    <p class="text-sm font-medium">You don't have any premium or claim payments on record yet.</p>
+</div>
+} @else {
+<div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full border-collapse">
+            <thead>
+                <tr style="background: #f8fafc; border-bottom: 2px solid #e1e8f0;">
+                    <th class="px-5 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-widest">Transaction ID / Date</th>
+                    <th class="px-5 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-widest">Type & Policy</th>
+                    <th class="px-5 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-widest">Amount</th>
+                    <th class="px-5 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-widest">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (payment of payments(); track payment.id) {
+                <tr class="border-b border-gray-50 hover:bg-slate-50 transition-colors group">
+                    <td class="px-5 py-4">
+                        <div class="flex flex-col gap-1">
+                            <span class="font-mono text-xs font-bold text-slate-700 bg-slate-100 px-2 py-1 rounded w-fit">{{ payment.referenceNumber }}</span>
+                            <span class="text-xs text-slate-500 flex items-center gap-1.5 mt-0.5">
+                                <i class="fa-regular fa-clock"></i> {{ payment.paymentDate | date:'mediumDate' }}
+                            </span>
+                        </div>
+                    </td>
+                    <td class="px-5 py-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl flex items-center justify-center shadow-sm" [style.background]="getTypeLabel(payment.paymentType).color + '15'" [style.color]="getTypeLabel(payment.paymentType).color">
+                                <i class="fa-solid" [ngClass]="getTypeLabel(payment.paymentType).icon"></i>
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="text-sm font-bold text-slate-800">{{ getTypeLabel(payment.paymentType).label }}</span>
+                                <span class="text-xs font-medium text-slate-500">{{ payment.policyName }}</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-5 py-4">
+                        <div class="flex flex-col">
+                            <span class="text-base font-extrabold" [style.color]="payment.paymentType === 'CLAIM_PAYOUT' ? '#059669' : '#1e293b'">
+                                {{ payment.paymentType === 'CLAIM_PAYOUT' ? '+' : '-' }}₹{{ payment.amount | number }}
+                            </span>
+                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{{ payment.paymentMethod }}</span>
+                        </div>
+                    </td>
+                    <td class="px-5 py-4">
+                        <div class="flex flex-col items-start gap-1.5">
+                            <span class="px-2.5 py-1 text-[10px] font-bold rounded-full shadow-sm" [style]="getStatusStyle(payment.status)">
+                                {{ payment.status }}
+                            </span>
+                            <span class="text-[10px] text-slate-500 italic max-w-[150px] truncate" [title]="payment.remarks">{{ payment.remarks }}</span>
+                        </div>
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="px-5 py-3 bg-slate-50 border-t border-gray-100 flex items-center justify-end">
+        <span class="text-xs font-bold text-slate-500">Total Records: <span class="text-slate-800">{{ payments().length }}</span></span>
+    </div>
+</div>
+}

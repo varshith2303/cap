@@ -5,11 +5,12 @@ import { Router } from '@angular/router';
 import { AuthService } from '../../../../services/auth.service';
 import { UnderwriterService, UnderwriterDecision, Application } from '../../services/underwriter.service';
 import { DocumentItem, DocumentService } from '../../../../services/document.service';
+import { RejectionModalComponent } from '../rejection-modal/rejection-modal.component';
 
 @Component({
     selector: 'app-underwriter',
     standalone: true,
-    imports: [CommonModule, FormsModule],
+    imports: [CommonModule, FormsModule, RejectionModalComponent],
     templateUrl: './underwriter.component.html',
     styleUrl: './underwriter.component.css'
 })
@@ -25,6 +26,9 @@ export class UnderwriterComponent implements OnInit {
     applicationDocuments: Record<number, DocumentItem[]> = {};
     documentsLoading: Record<number, boolean> = {};
     documentsError: Record<number, string> = {};
+
+    isRejectionModalOpen = false;
+    applicationToReject: Application | null = null;
 
     constructor(
         private authService: AuthService,
@@ -82,13 +86,26 @@ export class UnderwriterComponent implements OnInit {
     }
 
     reject(app: Application): void {
-        if (!confirm(`Are you sure you want to REJECT this application?`)) return;
+        this.applicationToReject = app;
+        this.isRejectionModalOpen = true;
+    }
 
-        const decision: UnderwriterDecision = { status: 'REJECTED' };
+    closeRejectionModal(): void {
+        this.isRejectionModalOpen = false;
+        this.applicationToReject = null;
+    }
 
-        this.underwriterService.updateApplication(app.id, decision).subscribe({
+    confirmRejection(event: { reason: string }): void {
+        if (!this.applicationToReject) return;
+
+        const decision: UnderwriterDecision = { 
+            status: 'REJECTED',
+            rejectionReason: event.reason
+        };
+
+        this.underwriterService.updateApplication(this.applicationToReject.id, decision).subscribe({
             next: () => {
-                alert('Application rejected.');
+                this.closeRejectionModal();
                 this.loadPendingApplications();
                 this.loadAllApplications();
             },

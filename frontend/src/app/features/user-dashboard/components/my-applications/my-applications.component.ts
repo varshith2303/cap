@@ -16,8 +16,21 @@ export class MyApplicationsComponent {
     @Output() statusUpdated = new EventEmitter<void>();
 
     actionLoading: Record<number, boolean> = {};
+    selectedStatus: string = 'ALL';
 
     constructor(private userService: UserService) {}
+
+    get availableStatuses(): string[] {
+        const statuses = new Set(this.applications.map(app => app.status));
+        return ['ALL', ...Array.from(statuses)];
+    }
+
+    get filteredApplications(): Application[] {
+        if (this.selectedStatus === 'ALL') {
+            return this.applications;
+        }
+        return this.applications.filter(app => app.status === this.selectedStatus);
+    }
 
     getApplicationStatusClass(status: string): string {
         switch (status) {

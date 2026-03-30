@@ -49,6 +49,7 @@ public class SecurityConfig {
                                                 // Public endpoints
                                                 .requestMatchers("/register").permitAll()
                                                 .requestMatchers("/login").permitAll()
+                                                .requestMatchers("/chat/**").permitAll()
 
                                                 // Swagger endpoints
                                                 .requestMatchers(

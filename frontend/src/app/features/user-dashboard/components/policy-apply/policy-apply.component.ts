@@ -148,7 +148,10 @@ export class PolicyApplyComponent implements OnChanges {
         };
 
         this.applyLoading = true;
-        this.userService.applyForPolicy(request).subscribe({
+        
+        const medicalReportFile = this.selectedDocuments['MEDICAL_REPORT'];
+        
+        this.userService.applyForPolicy(request, medicalReportFile).subscribe({
             next: (res) => {
                 const applicationNumber = res.applicationNumber;
                 if (!applicationNumber) {
@@ -238,7 +241,7 @@ export class PolicyApplyComponent implements OnChanges {
 
     private buildApplicationUploadRequests(applicationNumber: string) {
         return (Object.entries(this.selectedDocuments) as [DocumentType, File | undefined][])
-            .filter(([, file]) => !!file)
+            .filter(([type, file]) => !!file && type !== 'MEDICAL_REPORT')
             .map(([documentType, file]) => this.userService
                 .uploadApplicationDocument(applicationNumber, documentType, file!)
                 .pipe(

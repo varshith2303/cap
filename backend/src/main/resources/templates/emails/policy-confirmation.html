@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Policy Confirmation</title>
+</head>
+<body style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 20px;">
+    <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.05);">
+        <h2 style="color: #1d4ed8; margin-top: 0;">Welcome to Swasthraksha!</h2>
+        <p>Dear <strong th:text="${userName}">User</strong>,</p>
+        <p>Thank you for choosing Swasthraksha. Your first payment has been successfully processed, and we are thrilled to confirm that your health insurance policy is now active.</p>
+        
+        <table style="width: 100%; border-collapse: collapse; margin-top: 20px; margin-bottom: 20px;">
+            <tr>
+                <td style="padding: 10px; border-bottom: 1px solid #eeeeee;"><strong>Policy Number</strong></td>
+                <td style="padding: 10px; border-bottom: 1px solid #eeeeee; text-align: right;" th:text="${policyNumber}">POL-12345678</td>
+            </tr>
+            <tr>
+                <td style="padding: 10px; border-bottom: 1px solid #eeeeee;"><strong>Coverage Amount</strong></td>
+                <td style="padding: 10px; border-bottom: 1px solid #eeeeee; text-align: right;">₹<span th:text="${amount}">100000</span></td>
+            </tr>
+            <tr>
+                <td style="padding: 10px; border-bottom: 1px solid #eeeeee;"><strong>Duration</strong></td>
+                <td style="padding: 10px; border-bottom: 1px solid #eeeeee; text-align: right;"><span th:text="${duration}">1</span> Year(s)</td>
+            </tr>
+        </table>
+        
+        <p>You can access your policy documents and manage your account by logging into your dashboard.</p>
+        <a href="http://localhost:4200/dashboard" style="display: inline-block; background-color: #1d4ed8; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; margin-top: 10px;">Go to Dashboard</a>
+        
+        <p style="margin-top: 30px; font-size: 12px; color: #888888;">
+            If you have any questions, please reply to this email or contact our support team.<br>
+            &copy; 2026 Swasthraksha Health Insurance
+        </p>
+    </div>
+</body>
+</html>

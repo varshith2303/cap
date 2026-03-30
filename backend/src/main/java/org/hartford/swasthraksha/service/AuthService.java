@@ -32,13 +32,18 @@ public class AuthService implements UserDetailsService {
     @Autowired
     private ClaimRepository claimRepo;
 
+    @Autowired
+    private EmailService emailService;
+
     public Users register(Users u) {
         if (userRepo.findByEmail(u.getEmail()) != null) {
             throw new RuntimeException("This email is already registered: " + u.getEmail());
         }
         u.setRole("APPLICANT");
         u.setPassword(pe.encode(u.getPassword()));
-        return userRepo.save(u);
+        Users saved = userRepo.save(u);
+        emailService.sendWelcomeEmail(saved.getEmail(), saved.getUsername());
+        return saved;
     }
 
     public Users registerUnderwriter(Users u) {
@@ -46,8 +51,11 @@ public class AuthService implements UserDetailsService {
             throw new RuntimeException("This email is already registered: " + u.getEmail());
         }
         u.setRole("UNDERWRITER");
-        u.setPassword(pe.encode(u.getPassword()));
-        return userRepo.save(u);
+        String rawPassword = u.getPassword();
+        u.setPassword(pe.encode(rawPassword));
+        Users saved = userRepo.save(u);
+        emailService.sendCredentialsEmail(saved.getEmail(), saved.getUsername(), saved.getEmail(), rawPassword, "Underwriter");
+        return saved;
     }
 
     public Users registerClaimsOfficer(Users u) {
@@ -55,8 +63,11 @@ public class AuthService implements UserDetailsService {
             throw new RuntimeException("This email is already registered: " + u.getEmail());
         }
         u.setRole("CLAIMS_OFFICER");
-        u.setPassword(pe.encode(u.getPassword()));
-        return userRepo.save(u);
+        String rawPassword = u.getPassword();
+        u.setPassword(pe.encode(rawPassword));
+        Users saved = userRepo.save(u);
+        emailService.sendCredentialsEmail(saved.getEmail(), saved.getUsername(), saved.getEmail(), rawPassword, "Claims Officer");
+        return saved;
     }
 
     @Transactional

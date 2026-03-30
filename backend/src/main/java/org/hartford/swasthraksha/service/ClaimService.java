@@ -27,6 +27,12 @@ public class ClaimService {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private EmailService emailService;
+
+    @Autowired
+    private PaymentService paymentService;
+
     public ClaimResponse submitClaim(ClaimRequest cr, String email) {
 
         PolicyAssignment p = policyAssignmentRepository.findByPolicyNumber(cr.getPolicyNumber());
@@ -61,7 +67,6 @@ public class ClaimService {
 
         // 30-day waiting period: baseline is the last claim date, or policy start date
         LocalDate baseline = claimRepository.findLatestClaimDateByPolicy(p)
-                .map(LocalDateTime::toLocalDate)
                 .orElse(p.getStartDate());
         Integer days=p.getApplication().getPolicy().getWaitingPeriodDays();
 
@@ -96,11 +101,22 @@ public class ClaimService {
         c.setCreatedAt(LocalDateTime.now());
 
         Claim saved = claimRepository.save(c);
+
+        emailService.sendClaimStatusUpdateEmail(
+                claimant.getEmail(),
+                claimant.getUsername(),
+                saved.getClaimNumber(),
+                "SUBMITTED",
+                0.0,
+                null
+        );
+
         return mapToResponse(saved);
     }
 
     private ClaimResponse mapToResponse(Claim c) {
         ClaimResponse response = new ClaimResponse();
+        response.setId(c.getId());
         response.setClaimNumber(c.getClaimNumber());
         response.setClaimAmount(c.getClaimAmount());
         response.setApprovedAmount(c.getApprovedAmount());
@@ -110,6 +126,10 @@ public class ClaimService {
         response.setDischargeDate(c.getDischargeDate());
         response.setClaimReason(c.getClaimReason());
         response.setReviewedDate(c.getReviewDate());
+        if (c.getClaimant() != null) {
+            response.setClaimantUsername(c.getClaimant().getUsername());
+            response.setClaimantEmail(c.getClaimant().getEmail());
+        }
         if (c.getPolicy() != null) {
             response.setPolicyNumber(c.getPolicy().getPolicyNumber());
             if (c.getPolicy().getApplication() != null && c.getPolicy().getApplication().getPolicy() != null) {
@@ -122,6 +142,13 @@ public class ClaimService {
         if (c.getCreatedAt() != null) {
             response.setSubmittedDate(c.getCreatedAt().toLocalDate());
         }
+        response.setRejectionReason(c.getRejectionReason());
+
+        response.setFraudScore(c.getFraudScore());
+        response.setRiskLevel(c.getRiskLevel());
+        response.setAnalystSummary(c.getAnalystSummary());
+        response.setDetectedPatterns(c.getDetectedPatterns());
+
         return response;
     }
 
@@ -152,6 +179,18 @@ public class ClaimService {
 
         claim.setReviewedBy(officer);
         claimRepository.save(claim);
+
+        Users claimant = claim.getClaimant();
+        if (claimant != null) {
+            emailService.sendClaimStatusUpdateEmail(
+                    claimant.getEmail(),
+                    claimant.getUsername(),
+                    claim.getClaimNumber(),
+                    "UNDER REVIEW",
+                    0.0,
+                    null
+            );
+        }
     }
 
     public List<ClaimResponse> getAssignedClaims(String email) {
@@ -164,7 +203,7 @@ public class ClaimService {
                 .collect(java.util.stream.Collectors.toList());
     }
 
-    public void verifyClaim(String claimNumber, boolean approve) {
+    public void verifyClaim(String claimNumber, boolean approve, String rejectionReason) {
         Claim claim = claimRepository.findByClaimNumber(claimNumber);
         if (claim == null) {
             throw new IllegalArgumentException("Claim not found: " + claimNumber);
@@ -182,7 +221,6 @@ public class ClaimService {
             claim.setApprovedAmount(approvedAmt);
             claim.setStatus(ClaimStatus.APPROVED);
             LocalDate baseline = claimRepository.findLatestClaimDateByPolicy(policy)
-                    .map(LocalDateTime::toLocalDate)
                     .orElse(policy.getStartDate());
             policy.setLatestClaimDate(LocalDate.now());
             policy.setRemainingCoverage(remaining - approvedAmt);
@@ -192,9 +230,29 @@ public class ClaimService {
                     (policy.getClaimCount() != null ? policy.getClaimCount() : 0) + 1);
             policyAssignmentRepository.save(policy);
         } else {
+            if (rejectionReason == null || rejectionReason.isBlank()) {
+                throw new IllegalArgumentException("A rejection reason is required when rejecting a claim.");
+            }
             claim.setStatus(ClaimStatus.REJECTED);
+            claim.setRejectionReason(rejectionReason.trim());
         }
 
         claimRepository.save(claim);
+
+        if (approve) {
+            paymentService.createClaimPayout(claim);
+        }
+
+        Users claimant = claim.getClaimant();
+        if (claimant != null) {
+            emailService.sendClaimStatusUpdateEmail(
+                    claimant.getEmail(),
+                    claimant.getUsername(),
+                    claim.getClaimNumber(),
+                    claim.getStatus().toString(),
+                    claim.getApprovedAmount(),
+                    claim.getRejectionReason()
+            );
+        }
     }
 }

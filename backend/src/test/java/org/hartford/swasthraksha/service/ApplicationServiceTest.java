@@ -501,7 +501,7 @@ class ApplicationServiceTest {
         when(userRepository.findByEmail("uw@test.com")).thenReturn(uw);
         when(applicationRepository.save(application)).thenReturn(application);
 
-        Application result = applicationService.updateApplicationStatus(1L, "APPROVED", 5_000.0, "uw@test.com");
+        Application result = applicationService.updateApplicationStatus(1L, "APPROVED", 5_000.0, null, "uw@test.com");
 
         assertThat(result.getStatus()).isEqualTo(ApplicationStatus.WAITING_CUSTOMER_ACCEPTANCE);
         assertThat(result.getFinalPremium()).isEqualTo(5_000.0);
@@ -521,7 +521,7 @@ class ApplicationServiceTest {
         when(userRepository.findByEmail("uw@test.com")).thenReturn(uw);
         when(applicationRepository.save(application)).thenReturn(application);
 
-        Application result = applicationService.updateApplicationStatus(1L, "REJECTED", null, "uw@test.com");
+        Application result = applicationService.updateApplicationStatus(1L, "REJECTED", null, null, "uw@test.com");
 
         assertThat(result.getStatus()).isEqualTo(ApplicationStatus.REJECTED);
     }
@@ -532,7 +532,7 @@ class ApplicationServiceTest {
         when(applicationRepository.findById(999L)).thenReturn(Optional.empty());
 
         assertThrows(RuntimeException.class,
-                () -> applicationService.updateApplicationStatus(999L, "APPROVED", 5_000.0, "uw@test.com"));
+                () -> applicationService.updateApplicationStatus(999L, "APPROVED", 5_000.0, null, "uw@test.com"));
     }
 
     @Test
@@ -547,7 +547,7 @@ class ApplicationServiceTest {
         when(applicationRepository.findById(1L)).thenReturn(Optional.of(application));
 
         assertThrows(RuntimeException.class,
-                () -> applicationService.updateApplicationStatus(1L, "APPROVED", 5_000.0, "uw@test.com"));
+                () -> applicationService.updateApplicationStatus(1L, "APPROVED", 5_000.0, null, "uw@test.com"));
     }
 
     @Test
@@ -562,7 +562,7 @@ class ApplicationServiceTest {
         when(applicationRepository.findById(1L)).thenReturn(Optional.of(application));
 
         assertThrows(RuntimeException.class,
-                () -> applicationService.updateApplicationStatus(1L, "APPROVED", 5_000.0, "uw@test.com"));
+                () -> applicationService.updateApplicationStatus(1L, "APPROVED", 5_000.0, null, "uw@test.com"));
     }
 
     // ══════════════════════════════════════════════════════════════════════

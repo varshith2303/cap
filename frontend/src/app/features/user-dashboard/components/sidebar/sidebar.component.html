@@ -11,27 +11,26 @@
     </div>
 
     <!-- Brand -->
-    <div class="relative z-10 flex items-center gap-3 pb-4 mb-2 border-b"
-        style="border-color: rgba(255,255,255,0.5);">
+    <div class="relative z-10 flex items-center gap-3 pb-4 mb-2 border-b" style="border-color: rgba(255,255,255,0.5);">
         <div class="w-9 h-9 rounded-xl flex items-center justify-center shadow-lg flex-shrink-0"
             style="background: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.9);">
             <i class="fa-solid fa-shield-heart text-lg" style="color: #1d4ed8;"></i>
         </div>
         <div>
             <span class="block text-sm font-bold tracking-tight" style="color: #0f172a;">SwasthRaksha</span>
-            <span class="block text-[0.65rem] font-bold uppercase tracking-widest"
-                style="color: #1d4ed8;">User Portal</span>
+            <span class="block text-[0.65rem] font-bold uppercase tracking-widest" style="color: #1d4ed8;">User
+                Portal</span>
         </div>
     </div>
 
     <!-- Nav -->
     <nav class="relative z-10 flex flex-col gap-0.5 flex-1 overflow-y-auto">
 
-        <button class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 text-left w-full"
+        <button
+            class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 text-left w-full"
             [style]="selectedTab === 'policies'
                 ? 'background: rgba(255,255,255,0.75); color: #1d4ed8; font-weight: 700; box-shadow: 0 2px 8px rgba(37,99,235,0.15);'
-                : 'color: #1e3a5f;'"
-            (click)="selectTab('policies')">
+                : 'color: #1e3a5f;'" (click)="selectTab('policies')">
             <i class="fa-solid fa-layer-group text-xs flex-shrink-0"
                 [style.color]="selectedTab === 'policies' ? '#1d4ed8' : '#2563eb'"></i>
             Browse Policies
@@ -40,11 +39,11 @@
             }
         </button>
 
-        <button class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 text-left w-full"
+        <button
+            class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 text-left w-full"
             [style]="selectedTab === 'apply'
                 ? 'background: rgba(255,255,255,0.75); color: #1d4ed8; font-weight: 700; box-shadow: 0 2px 8px rgba(37,99,235,0.15);'
-                : 'color: #1e3a5f;'"
-            (click)="selectTab('apply')">
+                : 'color: #1e3a5f;'" (click)="selectTab('apply')">
             <i class="fa-solid fa-file-signature text-xs flex-shrink-0"
                 [style.color]="selectedTab === 'apply' ? '#1d4ed8' : '#2563eb'"></i>
             Find & Apply
@@ -53,11 +52,11 @@
             }
         </button>
 
-        <button class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 text-left w-full"
+        <button
+            class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 text-left w-full"
             [style]="selectedTab === 'my-applications'
                 ? 'background: rgba(255,255,255,0.75); color: #1d4ed8; font-weight: 700; box-shadow: 0 2px 8px rgba(37,99,235,0.15);'
-                : 'color: #1e3a5f;'"
-            (click)="selectTab('my-applications')">
+                : 'color: #1e3a5f;'" (click)="selectTab('my-applications')">
             <i class="fa-solid fa-folder-open text-xs flex-shrink-0"
                 [style.color]="selectedTab === 'my-applications' ? '#1d4ed8' : '#2563eb'"></i>
             My Applications
@@ -66,16 +65,17 @@
             }
         </button>
 
-        <button class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 text-left w-full"
+        <button
+            class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 text-left w-full"
             [style]="selectedTab === 'my-policies'
                 ? 'background: rgba(255,255,255,0.75); color: #1d4ed8; font-weight: 700; box-shadow: 0 2px 8px rgba(37,99,235,0.15);'
-                : 'color: #1e3a5f;'"
-            (click)="selectTab('my-policies')">
+                : 'color: #1e3a5f;'" (click)="selectTab('my-policies')">
             <i class="fa-solid fa-shield-halved text-xs flex-shrink-0"
                 [style.color]="selectedTab === 'my-policies' ? '#1d4ed8' : '#2563eb'"></i>
             My Policies
             @if (pendingActionsCount > 0) {
-            <span class="ml-auto min-w-[18px] h-[18px] rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center px-1">
+            <span
+                class="ml-auto min-w-[18px] h-[18px] rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center px-1">
                 {{ pendingActionsCount }}
             </span>
             } @else if (selectedTab === 'my-policies') {
@@ -85,15 +85,41 @@
 
         <div class="w-full h-px my-2" style="background: rgba(255,255,255,0.4);"></div>
 
-        <button class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 text-left w-full"
+        <button
+            class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 text-left w-full"
             [style]="selectedTab === 'my-claims'
                 ? 'background: rgba(255,255,255,0.75); color: #1d4ed8; font-weight: 700; box-shadow: 0 2px 8px rgba(37,99,235,0.15);'
-                : 'color: #1e3a5f;'"
-            (click)="selectTab('my-claims')">
+                : 'color: #1e3a5f;'" (click)="selectTab('my-claims')">
             <i class="fa-solid fa-file-medical text-xs flex-shrink-0"
                 [style.color]="selectedTab === 'my-claims' ? '#1d4ed8' : '#2563eb'"></i>
             Claims
             @if (selectedTab === 'my-claims') {
+            <span class="ml-auto w-1.5 h-1.5 rounded-full" style="background: #1d4ed8;"></span>
+            }
+        </button>
+
+        <button
+            class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 text-left w-full"
+            [style]="selectedTab === 'my-payments'
+                ? 'background: rgba(255,255,255,0.75); color: #1d4ed8; font-weight: 700; box-shadow: 0 2px 8px rgba(37,99,235,0.15);'
+                : 'color: #1e3a5f;'" (click)="selectTab('my-payments')">
+            <i class="fa-solid fa-receipt text-xs flex-shrink-0"
+                [style.color]="selectedTab === 'my-payments' ? '#1d4ed8' : '#2563eb'"></i>
+            Payment History
+            @if (selectedTab === 'my-payments') {
+            <span class="ml-auto w-1.5 h-1.5 rounded-full" style="background: #1d4ed8;"></span>
+            }
+        </button>
+
+        <button
+            class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 text-left w-full"
+            [style]="selectedTab === 'chatbot'
+                ? 'background: rgba(255,255,255,0.75); color: #1d4ed8; font-weight: 700; box-shadow: 0 2px 8px rgba(37,99,235,0.15);'
+                : 'color: #1e3a5f;'" (click)="selectTab('chatbot')">
+            <i class="fa-solid fa-robot text-xs flex-shrink-0"
+                [style.color]="selectedTab === 'chatbot' ? '#1d4ed8' : '#2563eb'"></i>
+            Policy Chatbot
+            @if (selectedTab === 'chatbot') {
             <span class="ml-auto w-1.5 h-1.5 rounded-full" style="background: #1d4ed8;"></span>
             }
         </button>
@@ -113,10 +139,9 @@
                     <div class="w-1.5 h-1.5 rounded-full flex-shrink-0"
                         [ngClass]="getApplicationStatusClass(app.status)"></div>
                     <div class="flex flex-col min-w-0">
-                        <span class="text-[0.68rem] font-bold truncate"
-                            style="color: #1e3a5f;">{{ app.policy.policyName }}</span>
-                        <span class="text-[0.6rem]"
-                            style="color: #1d4ed8;">{{ app.status.replace('_', ' ') }}</span>
+                        <span class="text-[0.68rem] font-bold truncate" style="color: #1e3a5f;">{{ app.policy.policyName
+                            }}</span>
+                        <span class="text-[0.6rem]" style="color: #1d4ed8;">{{ app.status.replace('_', ' ') }}</span>
                     </div>
                 </div>
                 }

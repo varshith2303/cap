@@ -1,4 +1,5 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal, computed } from '@angular/core';
+import { finalize } from 'rxjs/operators';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AdminService, ApplicationSummary, Underwriter } from '../../services/admin.service';
@@ -12,10 +13,10 @@ import { AdminService, ApplicationSummary, Underwriter } from '../../services/ad
 export class AdminApplicationsComponent implements OnInit {
     applications = signal<ApplicationSummary[]>([]);
     underwriters = signal<Underwriter[]>([]);
-    loading = false;
+    loading = signal(false);
     error = '';
     success = '';
-    statusFilter = 'ALL';
+    statusFilter = signal('ALL');
 
     showAssignModal = false;
     assigningApp: ApplicationSummary | null = null;
@@ -29,11 +30,16 @@ export class AdminApplicationsComponent implements OnInit {
     }
 
     load(force = false): void {
-        if (!force && this.applications().length > 0 && this.loading) return;
-        this.loading = true;
-        this.adminService.getAllApplications().subscribe({
-            next: (data) => { this.applications.set(data); this.loading = false; },
-            error: () => { this.error = 'Failed to load applications.'; this.loading = false; }
+        if (this.loading()) return;
+        if (!force && this.applications().length > 0) return;
+
+        this.loading.set(true);
+
+        this.adminService.getAllApplications().pipe(
+            finalize(() => this.loading.set(false))
+        ).subscribe({
+            next: (data) => this.applications.set(data),
+            error: () => this.error = 'Failed to load applications.'
         });
     }
 
@@ -44,11 +50,12 @@ export class AdminApplicationsComponent implements OnInit {
         });
     }
 
-    get filteredApplications(): ApplicationSummary[] {
+    filteredApplications = computed(() => {
         const apps = this.applications();
-        if (this.statusFilter === 'ALL') return apps;
-        return apps.filter(a => a.status === this.statusFilter);
-    }
+        const filter = this.statusFilter();
+        if (filter === 'ALL') return apps;
+        return apps.filter(a => a.status === filter);
+    });
 
     openAssignModal(app: ApplicationSummary): void {
         this.assigningApp = app;

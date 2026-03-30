@@ -136,11 +136,9 @@ public class DocumentService {
 
         boolean isAdmin = roles.contains("ADMIN");
         boolean isOwner = application.getUser() != null && currentUserEmail.equals(application.getUser().getEmail());
-        boolean isAssignedUnderwriter = roles.contains("UNDERWRITER")
-            && application.getAssignedTo() != null
-            && currentUserEmail.equals(application.getAssignedTo().getEmail());
+        boolean isUnderwriter = roles.contains("UNDERWRITER");
 
-        if (!isAdmin && !isOwner && !isAssignedUnderwriter) {
+        if (!isAdmin && !isOwner && !isUnderwriter) {
             throw new IllegalStateException("Unauthorized to access documents for this application");
         }
 
@@ -159,11 +157,9 @@ public class DocumentService {
 
         boolean isAdmin = roles.contains("ADMIN");
         boolean isOwner = claim.getClaimant() != null && currentUserEmail.equals(claim.getClaimant().getEmail());
-        boolean isAssignedClaimsOfficer = roles.contains("CLAIMS_OFFICER")
-            && claim.getReviewedBy() != null
-            && currentUserEmail.equals(claim.getReviewedBy().getEmail());
+        boolean isClaimsOfficer = roles.contains("CLAIMS_OFFICER");
 
-        if (!isAdmin && !isOwner && !isAssignedClaimsOfficer) {
+        if (!isAdmin && !isOwner && !isClaimsOfficer) {
             throw new IllegalStateException("Unauthorized to access documents for this claim");
         }
 

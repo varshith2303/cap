@@ -21,6 +21,9 @@ public class PolicyAssignmentService {
     @Autowired
     private ApplicationRepository applicationRepository;
 
+    @Autowired
+    private PaymentService paymentService;
+
     @Transactional(readOnly = true)
     public List<PolicyAssignment> getUserPolicies(String email) {
         return pa.findByUserEmail(email);
@@ -53,7 +56,12 @@ public class PolicyAssignmentService {
         assignment.setStartDate(startDate);
         assignment.setEndDate(startDate.plusYears(assignment.getDurationYears()));
 
-        return pa.save(assignment);
+        PolicyAssignment savedAssignment = pa.save(assignment);
+        
+        // Also register the actual payment record!
+        paymentService.processPolicyPayment(assignment.getUser().getId(), savedAssignment.getId(), "ONLINE_PAYMENT");
+
+        return savedAssignment;
     }
 
     @Transactional
@@ -121,6 +129,9 @@ public class PolicyAssignmentService {
         assignment.setEndDate(startDate.plusYears(duration));
 
         PolicyAssignment saved = pa.save(assignment);
+
+        // Register the payment record for the initial payment
+        paymentService.processPolicyPayment(app.getUser().getId(), saved.getId(), "INITIAL_PAYMENT");
 
         // Update the application status to POLICY_ISSUED
         app.setStatus(org.hartford.swasthraksha.model.ApplicationStatus.POLICY_ISSUED);

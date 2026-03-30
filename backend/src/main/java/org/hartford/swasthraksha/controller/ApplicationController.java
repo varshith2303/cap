@@ -21,6 +21,18 @@ public class ApplicationController {
     @Autowired
     private ApplicationService applicationService;
 
+    @Autowired
+    private com.fasterxml.jackson.databind.ObjectMapper objectMapper;
+
+    @Autowired
+    private org.hartford.swasthraksha.service.DocumentService documentService;
+
+    @Autowired
+    private org.hartford.swasthraksha.service.AIUnderwritingService aiUnderwritingService;
+
+    @Autowired
+    private org.hartford.swasthraksha.repository.ApplicationRepository applicationRepository;
+
     // ── Applicant endpoints ────────────────────────────────────────────────────
 
     /** Applicant: submit a new insurance application */
@@ -30,6 +42,50 @@ public class ApplicationController {
         return ResponseEntity.status(HttpStatus.CREATED).body(applicationService.apply(a, auth.getName()));
     }
 
+    @PreAuthorize("hasRole('APPLICANT')")
+    @PostMapping(value = "/submit-with-review", consumes = org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<Application> applyWithReview(
+            @RequestPart("application") String applicationJson,
+            @RequestPart(value = "document", required = false) org.springframework.web.multipart.MultipartFile document,
+            Authentication auth) {
+        
+        try {
+            ApplicationRequest req = objectMapper.readValue(applicationJson, ApplicationRequest.class);
+            Application app = applicationService.apply(req, auth.getName());
+
+            org.hartford.swasthraksha.dto.ExtractedMedicalData extracted;
+
+            if (document != null && !document.isEmpty()) {
+                documentService.uploadForApplication(app.getApplicationNumber(), org.hartford.swasthraksha.model.DocumentType.MEDICAL_REPORT, document, auth.getName());
+                
+                extracted = aiUnderwritingService.extractMedicalData(document);
+            } else {
+                extracted = new org.hartford.swasthraksha.dto.ExtractedMedicalData();
+                extracted.setRawExtractionSummary("NO MEDICAL DOCUMENT PROVIDED. Applicant failed to upload any medical records. Flag this application explicitly to request the necessary documents.");
+                
+                // Explicitly stop auto-approval if documents are missing
+                app.setStatus(org.hartford.swasthraksha.model.ApplicationStatus.UNDER_REVIEW);
+            }
+
+            org.hartford.swasthraksha.dto.UnderwritingAiResult result = aiUnderwritingService.analyzeApplication(app, extracted);
+            
+            app.setAiFlagged(result.isAiFlagged());
+            app.setAiRemarks(result.getAiRemarks());
+            app.setSystemRecommendation(result.getSystemRecommendation());
+            
+            // Fallback: If AI flags an auto-approved application, revert to UNDER_REVIEW for manual check
+            if (result.isAiFlagged() && app.getStatus() == org.hartford.swasthraksha.model.ApplicationStatus.WAITING_CUSTOMER_ACCEPTANCE) {
+                app.setStatus(org.hartford.swasthraksha.model.ApplicationStatus.UNDER_REVIEW);
+            }
+            
+            app = applicationRepository.save(app);
+
+            return ResponseEntity.status(HttpStatus.CREATED).body(app);
+            
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
     /** Applicant: get own applications */
     @PreAuthorize("hasRole('APPLICANT')")
     @GetMapping("/myapplications")
@@ -65,14 +121,13 @@ public class ApplicationController {
         return ResponseEntity.ok(applicationService.getAssignedApplications(auth.getName()));
     }
 
-    /** Underwriter: make a decision on an application */
     @PreAuthorize("hasRole('UNDERWRITER')")
     @PatchMapping("/{id}")
     public ResponseEntity<Application> updateApplicationStatus(@PathVariable Long id,
             @RequestBody UnderwriterDecisionRequest request,
             Authentication auth) {
         return ResponseEntity.ok(applicationService.updateApplicationStatus(id, request.getStatus(),
-                request.getFinalPremium(), auth.getName()));
+                request.getFinalPremium(), request.getRejectionReason(), auth.getName()));
     }
 
     

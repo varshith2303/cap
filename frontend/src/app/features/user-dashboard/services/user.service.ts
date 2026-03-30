@@ -98,6 +98,19 @@ export interface ClaimResponse {
     reviewedDate?: string;
     policyName?: string;
     patientName?: string;
+    rejectionReason?: string;
+}
+
+export interface PaymentRecord {
+    id: number;
+    amount: number;
+    paymentType: string;
+    paymentMethod: string;
+    status: string;
+    referenceNumber: string;
+    remarks: string;
+    paymentDate: string;
+    policyName: string;
 }
 
 export type DocumentType =
@@ -129,8 +142,13 @@ export class UserService {
         return this.http.get<Policy[]>(`${this.apiUrl}/policies`);
     }
 
-    applyForPolicy(req: ApplicationRequest): Observable<Application> {
-        return this.http.post<Application>(`${this.apiUrl}/applications`, req);
+    applyForPolicy(req: ApplicationRequest, medicalDocument?: File): Observable<Application> {
+        const formData = new FormData();
+        formData.append('application', JSON.stringify(req));
+        if (medicalDocument) {
+            formData.append('document', medicalDocument);
+        }
+        return this.http.post<Application>(`${this.apiUrl}/applications/submit-with-review`, formData);
     }
 
     getMyApplications(): Observable<Application[]> {
@@ -181,5 +199,9 @@ export class UserService {
         formData.append('documentType', documentType);
         formData.append('file', file);
         return this.http.post<DocumentUploadResponse>(`${this.apiUrl}/api/documents/upload/claim`, formData);
+    }
+
+    getMyPayments(): Observable<PaymentRecord[]> {
+        return this.http.get<PaymentRecord[]>(`${this.apiUrl}/api/payments/my-payments`);
     }
 }

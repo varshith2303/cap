@@ -4,6 +4,7 @@ import org.hartford.swasthraksha.dto.ClaimRequest;
 import org.hartford.swasthraksha.dto.ClaimResponse;
 import org.hartford.swasthraksha.model.Claim;
 import org.hartford.swasthraksha.service.ClaimService;
+import org.hartford.swasthraksha.service.VertexSearchService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,9 +17,20 @@ import java.util.List;
 @RestController
 @RequestMapping("/claims")
 public class ClaimController {
-
     @Autowired
     private ClaimService claimService;
+
+    @Autowired
+    private VertexSearchService vertexSearchService;
+
+    @Autowired
+    private org.hartford.swasthraksha.service.ClaimAnalysisService claimAnalysisService;
+
+    @Autowired
+    private org.hartford.swasthraksha.service.ClaimProcessingService claimProcessingService;
+
+    @Autowired
+    private org.hartford.swasthraksha.service.UnifiedClaimAnalysisService unifiedClaimAnalysisService;
 
     @PreAuthorize("hasRole('APPLICANT')")
     @PostMapping
@@ -59,8 +71,38 @@ public class ClaimController {
     @PreAuthorize("hasRole('CLAIMS_OFFICER')")
     @PostMapping("/{claimNumber}/verify")
     public ResponseEntity<String> verifyClaim(@PathVariable String claimNumber,
-            @RequestParam boolean approve) {
-        claimService.verifyClaim(claimNumber, approve);
+            @RequestParam boolean approve,
+            @RequestParam(required = false) String rejectionReason) {
+        claimService.verifyClaim(claimNumber, approve, rejectionReason);
         return ResponseEntity.ok("Claim verified successfully");
     }
+
+    @PreAuthorize("hasRole('CLAIMS_OFFICER')")
+    @PostMapping("/analyze/{claimId}")
+    public ResponseEntity<org.hartford.swasthraksha.dto.ClaimAnalysisResponse> analyzeClaim(@PathVariable Long claimId) {
+        return ResponseEntity.ok(claimAnalysisService.analyze(claimId));
+    }
+
+    @PreAuthorize("hasRole('CLAIMS_OFFICER')")
+    @PostMapping("/analyze-documents/{claimId}")
+    public ResponseEntity<org.hartford.swasthraksha.dto.ClaimDocumentAnalysisResponse> analyzeClaimDocuments(@PathVariable Long claimId) {
+        return ResponseEntity.ok(claimAnalysisService.analyzeClaimDocuments(claimId));
+    }
+
+    @PreAuthorize("hasRole('CLAIMS_OFFICER')")
+    @PostMapping("/analyze-pipeline/{claimId}")
+    public ResponseEntity<org.hartford.swasthraksha.dto.ClaimDecisionResult> analyzeClaimFullPipeline(@PathVariable Long claimId) {
+        return ResponseEntity.ok(claimProcessingService.processClaim(claimId));
+    }
+
+    @PreAuthorize("hasRole('CLAIMS_OFFICER')")
+    @PostMapping("/unified-analyze/{claimId}")
+    public ResponseEntity<org.hartford.swasthraksha.dto.UnifiedClaimAnalysisResponse> analyzeUnified(@PathVariable Long claimId) {
+        return ResponseEntity.ok(unifiedClaimAnalysisService.analyzeClaim(claimId));
+    }
+
+    @GetMapping("/test-vertex")
+public String testVertex() {
+    return vertexSearchService.search("Gold Health Plan", "Appendectomy");
+}
 }

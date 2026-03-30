@@ -18,8 +18,29 @@
     <p class="text-sm font-medium">No applications found.</p>
 </div>
 } @else {
+<div class="mb-6 flex items-center justify-between gap-4 border-b border-gray-100 pb-4">
+    <h3 class="text-sm font-bold text-gray-800">Your Applications</h3>
+    <div class="relative flex items-center shadow-sm">
+        <label for="statusFilter" class="sr-only">Filter by Status</label>
+        <div class="pointer-events-none absolute inset-y-0 left-0 pl-3 flex items-center">
+            <i class="fa-solid fa-filter text-gray-400 text-xs"></i>
+        </div>
+        <select id="statusFilter" (change)="selectedStatus = $any($event.target).value"
+            class="pl-9 pr-8 py-2 w-48 text-sm font-bold text-gray-700 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 appearance-none transition-all cursor-pointer hover:bg-gray-50 uppercase tracking-wider text-[0.7rem]">
+            @for (status of availableStatuses; track status) {
+            <option [value]="status" class="font-medium text-gray-700 capitalize break-words">
+                {{ status === 'ALL' ? 'All Statuses' : getApplicationStatusLabel(status) }}
+            </option>
+            }
+        </select>
+        <div class="pointer-events-none absolute inset-y-0 right-0 pr-3 flex items-center">
+            <i class="fa-solid fa-chevron-down text-gray-400 text-[0.6rem]"></i>
+        </div>
+    </div>
+</div>
+
 <div class="grid grid-cols-[repeat(auto-fill,minmax(350px,1fr))] gap-5">
-    @for (app of applications; track app.id) {
+    @for (app of filteredApplications; track app.id) {
     <div
         class="bg-white rounded-2xl p-6 flex flex-col gap-5 border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
         <div class="flex items-start justify-between gap-4 border-b border-gray-50 pb-4">

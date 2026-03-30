@@ -10,7 +10,7 @@ import { AdminService, IssuedPolicy } from '../../services/admin.service';
 })
 export class AdminIssuedPoliciesComponent implements OnInit {
     issuedPolicies = signal<IssuedPolicy[]>([]);
-    loading = false;
+    loading = signal(false);
     error = '';
 
     constructor(private adminService: AdminService) {}
@@ -20,11 +20,11 @@ export class AdminIssuedPoliciesComponent implements OnInit {
     }
 
     load(force = false): void {
-        if (!force && this.issuedPolicies().length > 0 && this.loading) return;
-        this.loading = true;
+        if (!force && this.issuedPolicies().length > 0 && this.loading()) return;
+        this.loading.set(true);
         this.adminService.getAllIssuedPolicies().subscribe({
-            next: (data) => { this.issuedPolicies.set(data); this.loading = false; },
-            error: () => { this.error = 'Failed to load issued policies.'; this.loading = false; }
+            next: (data) => { this.issuedPolicies.set(data); this.loading.set(false); },
+            error: () => { this.error = 'Failed to load issued policies.'; this.loading.set(false); }
         });
     }
 

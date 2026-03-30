@@ -75,6 +75,18 @@ export interface ClaimsOfficer {
     role?: string;
 }
 
+export interface PaymentRecord {
+    id: number;
+    amount: number;
+    paymentType: string;
+    paymentMethod: string;
+    status: string;
+    referenceNumber: string;
+    remarks: string;
+    paymentDate: string;
+    policyName: string;
+}
+
 export interface Claim {
     id: number;
     claimNumber: string;
@@ -177,5 +189,13 @@ export class AdminService {
 
     getAllIssuedPolicies(): Observable<IssuedPolicy[]> {
         return this.http.get<IssuedPolicy[]>(`${this.apiUrl}/policyassignments/all`);
+    }
+
+    getAllPayments(): Observable<PaymentRecord[]> {
+        return this.http.get<PaymentRecord[]>(`${this.apiUrl}/api/payments/all`);
+    }
+
+    processPayment(paymentId: number): Observable<PaymentRecord> {
+        return this.http.patch<PaymentRecord>(`${this.apiUrl}/api/payments/${paymentId}/process`, {});
     }
 }

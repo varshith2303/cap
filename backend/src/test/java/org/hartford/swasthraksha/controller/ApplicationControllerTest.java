@@ -331,7 +331,7 @@ class ApplicationControllerTest {
         approved.setFinalPremium(9_500.0);
 
         when(applicationService.updateApplicationStatus(
-                eq(APP_ID), eq("APPROVED"), eq(9_500.0), eq(UNDERWRITER_EMAIL)))
+                eq(APP_ID), eq("APPROVED"), eq(9_500.0), any(), eq(UNDERWRITER_EMAIL)))
                 .thenReturn(approved);
 
         mockMvc.perform(patch(DECISION_URL, APP_ID)
@@ -343,7 +343,7 @@ class ApplicationControllerTest {
                 .andExpect(jsonPath("$.finalPremium", is(9_500.0)));
 
         verify(applicationService, times(1))
-                .updateApplicationStatus(eq(APP_ID), eq("APPROVED"), eq(9_500.0), eq(UNDERWRITER_EMAIL));
+                .updateApplicationStatus(eq(APP_ID), eq("APPROVED"), eq(9_500.0), any(), eq(UNDERWRITER_EMAIL));
     }
 
     @Test
@@ -355,7 +355,7 @@ class ApplicationControllerTest {
         rejected.setStatus(ApplicationStatus.REJECTED);
 
         when(applicationService.updateApplicationStatus(
-                eq(APP_ID), eq("REJECTED"), eq(null), eq(UNDERWRITER_EMAIL)))
+                eq(APP_ID), eq("REJECTED"), eq(null), any(), eq(UNDERWRITER_EMAIL)))
                 .thenReturn(rejected);
 
         mockMvc.perform(patch(DECISION_URL, APP_ID)
@@ -370,7 +370,7 @@ class ApplicationControllerTest {
     @DisplayName("updateApplicationStatus - when application not assigned to this underwriter - should return 400")
     void updateApplicationStatus_whenNotAssignedUnderwriter_shouldReturn400() throws Exception {
         when(applicationService.updateApplicationStatus(
-                eq(APP_ID), anyString(), any(), eq(UNDERWRITER_EMAIL)))
+                eq(APP_ID), anyString(), any(), any(), eq(UNDERWRITER_EMAIL)))
                 .thenThrow(new RuntimeException("Unauthorized: this application is not assigned to you"));
 
         mockMvc.perform(patch(DECISION_URL, APP_ID)

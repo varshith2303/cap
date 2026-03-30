@@ -14,61 +14,78 @@
             style="background: radial-gradient(circle, rgba(219,234,254,0.5) 0%, transparent 65%);"></div>
     </div>
 
-    <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-40 text-center">
-
-        <!-- Pill badge -->
-        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-8 text-sm font-semibold animate-fade-in"
-            style="background: rgba(219,234,254,0.8); border: 1px solid #93c5fd; color: #1d4ed8; backdrop-filter: blur(10px);">
-            <span class="w-2 h-2 rounded-full bg-blue-500 animate-pulse inline-block"></span>
-            India's Most Trusted Health Insurance Platform
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32">
+        <!-- Pill badge (Top Centered) -->
+        <div class="flex justify-center mb-12">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold animate-fade-in"
+                style="background: rgba(219,234,254,0.8); border: 1px solid #93c5fd; color: #1d4ed8; backdrop-filter: blur(10px);">
+                <span class="w-2 h-2 rounded-full bg-blue-500 animate-pulse inline-block"></span>
+                India's Most Trusted Health Insurance Platform
+            </div>
         </div>
 
-        <!-- Headline -->
-        <h1 class="text-5xl md:text-7xl font-black mb-6 leading-tight tracking-tight animate-slide-up"
-            style="color: #0f172a;">
-            Protect What<br>
-            <span
-                style="background: linear-gradient(135deg, #1d4ed8, #2563eb, #3b82f6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
-                Matters Most
-            </span>
-        </h1>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <!-- Text Content -->
+            <div class="text-center lg:text-left">
+                <!-- Headline -->
+            <h1 class="text-5xl md:text-7xl font-black mb-6 leading-tight tracking-tight animate-slide-up"
+                style="color: #0f172a;">
+                Protect What<br>
+                <span
+                    style="background: linear-gradient(135deg, #1d4ed8, #2563eb, #3b82f6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+                    Matters Most
+                </span>
+            </h1>
 
-        <!-- Subheadline -->
-        <p class="text-lg md:text-xl max-w-2xl mx-auto mb-12 leading-relaxed animate-slide-up"
-            style="color: #475569; animation-delay: 0.2s">
-            Comprehensive health insurance for you and your family. Get covered in minutes, not days.
-            <span class="font-semibold" style="color: #1d4ed8;"> Starting at just ₹499/month.</span>
-        </p>
+            <!-- Subheadline -->
+            <p class="text-lg md:text-xl max-w-2xl mx-auto lg:mx-0 mb-12 leading-relaxed animate-slide-up"
+                style="color: #475569; animation-delay: 0.2s">
+                Comprehensive health insurance for you and your family. Get covered in minutes, not days.
+                <span class="font-semibold" style="color: #1d4ed8;"> Starting at just ₹499/month.</span>
+            </p>
 
-        <!-- CTAs -->
-        <div class="flex flex-col sm:flex-row gap-4 justify-center items-center mb-16 animate-slide-up"
-            style="animation-delay:0.3s">
-            <a routerLink="/register"
-                class="inline-flex items-center gap-2 px-8 py-4 text-base font-bold rounded-xl text-white shadow-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl"
-                style="background: linear-gradient(135deg, #1d4ed8, #2563eb); box-shadow: 0 8px 24px rgba(37,99,235,0.35);">
-                <i class="fa-solid fa-shield-heart"></i>
-                Get Protected Now
-            </a>
-            <a routerLink="/login"
-                class="inline-flex items-center gap-2 px-8 py-4 text-base font-semibold rounded-xl transition-all duration-300 hover:bg-blue-50"
-                style="color: #1d4ed8; border: 2px solid #93c5fd; background: rgba(255,255,255,0.7);">
-                <i class="fa-solid fa-sign-in-alt"></i>
-                Already a Member?
-            </a>
+            <!-- CTAs -->
+            <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start items-center mb-16 animate-slide-up"
+                style="animation-delay:0.3s">
+                <a routerLink="/register"
+                    class="inline-flex items-center gap-2 px-8 py-4 text-base font-bold rounded-xl text-white shadow-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl"
+                    style="background: linear-gradient(135deg, #1d4ed8, #2563eb); box-shadow: 0 8px 24px rgba(37,99,235,0.35);">
+                    <i class="fa-solid fa-shield-heart"></i>
+                    Get Protected Now
+                </a>
+                <a routerLink="/login"
+                    class="inline-flex items-center gap-2 px-8 py-4 text-base font-semibold rounded-xl transition-all duration-300 hover:bg-blue-50"
+                    style="color: #1d4ed8; border: 2px solid #93c5fd; background: rgba(255,255,255,0.7);">
+                    <i class="fa-solid fa-sign-in-alt"></i>
+                    Already a Member?
+                </a>
+            </div>
+
+            <!-- Trust badges -->
+            <div class="flex flex-wrap justify-center lg:justify-start gap-4 text-sm animate-fade-in"
+                style="color: #64748b; animation-delay:0.5s">
+                <span class="flex items-center gap-1"><i class="fa-solid fa-check-circle" style="color: #2563eb;"></i>No
+                    Hidden Charges</span>
+                <span class="flex items-center gap-1"><i class="fa-solid fa-check-circle" style="color: #2563eb;"></i>IRDAI
+                    Registered</span>
+                <span class="flex items-center gap-1"><i class="fa-solid fa-check-circle" style="color: #2563eb;"></i>Cancel
+                    Anytime</span>
+                <span class="flex items-center gap-1"><i class="fa-solid fa-check-circle" style="color: #2563eb;"></i>100%
+                    Digital Process</span>
+            </div>
         </div>
 
-        <!-- Trust badges -->
-        <div class="flex flex-wrap justify-center gap-6 text-sm animate-fade-in"
-            style="color: #64748b; animation-delay:0.5s">
-            <span class="flex items-center gap-2"><i class="fa-solid fa-check-circle" style="color: #2563eb;"></i>No
-                Hidden Charges</span>
-            <span class="flex items-center gap-2"><i class="fa-solid fa-check-circle" style="color: #2563eb;"></i>IRDAI
-                Registered</span>
-            <span class="flex items-center gap-2"><i class="fa-solid fa-check-circle" style="color: #2563eb;"></i>Cancel
-                Anytime</span>
-            <span class="flex items-center gap-2"><i class="fa-solid fa-check-circle" style="color: #2563eb;"></i>100%
-                Digital Process</span>
+        <!-- Image Content -->
+        <div class="relative animate-fade-in flex justify-center lg:justify-end -mt-8 lg:-mt-16" style="animation-delay: 0.4s">
+            <div class="relative w-full max-w-md lg:max-w-full">
+                <!-- Decorative background blob for image -->
+                <div class="absolute -inset-4 bg-gradient-to-r from-blue-400 to-indigo-400 rounded-3xl blur-xl opacity-40 animate-pulse"></div>
+                <!-- Hero Image -->
+                <img src="/wmremove-transformed.png" alt="Happy family covered by Swasthraksha" 
+                     class="relative w-full h-auto rounded-2xl shadow-2xl border-4 border-white object-cover aspect-auto transform transition duration-500 hover:scale-[1.02]" />
+            </div>
         </div>
+    </div>
     </div>
 
     <!-- Scroll indicator -->

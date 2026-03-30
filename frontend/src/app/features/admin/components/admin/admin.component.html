@@ -28,6 +28,17 @@
 
         <!-- Nav -->
         <nav class="relative z-10 flex flex-col gap-0.5 flex-1">
+            <button id="nav-dashboard"
+                class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 text-left w-full"
+                [style]="activeTab === 'dashboard'
+                    ? 'background: rgba(255,255,255,0.75); color: #1d4ed8; font-weight: 700; box-shadow: 0 2px 8px rgba(37,99,235,0.15);'
+                    : 'color: #1e3a5f;'" (click)="setTab('dashboard')">
+                <i class="fa-solid fa-gauge-high text-xs flex-shrink-0"
+                    [style.color]="activeTab === 'dashboard' ? '#1d4ed8' : '#2563eb'"></i>
+                Dashboard
+                <span *ngIf="activeTab === 'dashboard'" class="ml-auto w-1.5 h-1.5 rounded-full"
+                    style="background: #1d4ed8;"></span>
+            </button>
             <button id="nav-policies"
                 class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 text-left w-full"
                 [style]="activeTab === 'policies'
@@ -92,6 +103,17 @@
                     [style.color]="activeTab === 'issued-policies' ? '#1d4ed8' : '#2563eb'"></i>
                 Issued Policies
                 <span *ngIf="activeTab === 'issued-policies'" class="ml-auto w-1.5 h-1.5 rounded-full"
+                    style="background: #1d4ed8;"></span>
+            </button>
+            <button id="nav-payments"
+                class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 text-left w-full"
+                [style]="activeTab === 'payments'
+                    ? 'background: rgba(255,255,255,0.75); color: #1d4ed8; font-weight: 700; box-shadow: 0 2px 8px rgba(37,99,235,0.15);'
+                    : 'color: #1e3a5f;'" (click)="setTab('payments')">
+                <i class="fa-solid fa-vault text-xs flex-shrink-0"
+                    [style.color]="activeTab === 'payments' ? '#1d4ed8' : '#2563eb'"></i>
+                Financials
+                <span *ngIf="activeTab === 'payments'" class="ml-auto w-1.5 h-1.5 rounded-full"
                     style="background: #1d4ed8;"></span>
             </button>
         </nav>
@@ -255,11 +277,11 @@
                         <button id="save-policy-btn" type="submit"
                             class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold text-white transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
                             style="background: linear-gradient(135deg,#1d4ed8,#2563eb); box-shadow: 0 4px 12px rgba(37,99,235,0.3);"
-                            [disabled]="policyLoading || pf.invalid">
-                            @if (policyLoading) { <span
+                            [disabled]="policyLoading() || pf.invalid">
+                            @if (policyLoading()) { <span
                                 class="inline-block w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
                             }
-                            <i *ngIf="!policyLoading" class="fa-solid fa-floppy-disk text-xs"></i>
+                            <i *ngIf="!policyLoading()" class="fa-solid fa-floppy-disk text-xs"></i>
                             {{ editingPolicy ? 'Update Policy' : 'Save Policy' }}
                         </button>
                     </div>
@@ -268,7 +290,7 @@
         </div>
         }
 
-        @if (policyLoading && policies().length === 0) {
+        @if (policyLoading() && policies().length === 0) {
         <div
             class="flex flex-col items-center justify-center gap-4 p-16 bg-white rounded-2xl border border-gray-100 shadow-sm text-gray-400">
             <span
@@ -350,7 +372,8 @@
                                     class="w-7 h-7 rounded-lg flex items-center justify-center border transition-all duration-150"
                                     [style]="policy.active ? 'color:#dc2626; border-color:#fecaca; background:#fff5f5;' : 'color:#059669; border-color:#a7f3d0; background:#f0fdf4;'"
                                     (click)="togglePolicyStatus(policy)">
-                                    <i [class]="'fa-solid text-xs ' + (policy.active ? 'fa-ban' : 'fa-circle-check')"></i>
+                                    <i
+                                        [class]="'fa-solid text-xs ' + (policy.active ? 'fa-ban' : 'fa-circle-check')"></i>
                                 </button>
                             </div>
                         </td>
@@ -433,12 +456,12 @@
                         <button id="add-underwriter-btn" type="submit"
                             class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-bold text-white transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
                             style="background: linear-gradient(135deg,#1d4ed8,#2563eb); box-shadow: 0 4px 12px rgba(37,99,235,0.3);"
-                            [disabled]="underwriterLoading || uf.invalid">
-                            @if (underwriterLoading) {
+                            [disabled]="underwriterLoading() || uf.invalid">
+                            @if (underwriterLoading()) {
                             <span
                                 class="inline-block w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
                             }
-                            <i *ngIf="!underwriterLoading" class="fa-solid fa-user-plus text-xs"></i>
+                            <i *ngIf="!underwriterLoading()" class="fa-solid fa-user-plus text-xs"></i>
                             Create Underwriter
                         </button>
                     </div>
@@ -560,12 +583,12 @@
                         <button id="add-officer-btn" type="submit"
                             class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-bold text-white transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
                             style="background: linear-gradient(135deg,#1d4ed8,#2563eb); box-shadow: 0 4px 12px rgba(37,99,235,0.3);"
-                            [disabled]="claimsOfficerLoading || cof.invalid">
-                            @if (claimsOfficerLoading) {
+                            [disabled]="claimsOfficerLoading() || cof.invalid">
+                            @if (claimsOfficerLoading()) {
                             <span
                                 class="inline-block w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
                             }
-                            <i *ngIf="!claimsOfficerLoading" class="fa-solid fa-user-plus text-xs"></i>
+                            <i *ngIf="!claimsOfficerLoading()" class="fa-solid fa-user-plus text-xs"></i>
                             Create Claims Officer
                         </button>
                     </div>
@@ -670,8 +693,8 @@
                 </div>
                 <button (click)="loadApplications(true)"
                     class="p-2 rounded-xl text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition-all border border-transparent hover:border-blue-100"
-                    title="Refresh Applications" [disabled]="appLoading">
-                    <i class="fa-solid fa-arrows-rotate" [class.animate-spin]="appLoading"></i>
+                    title="Refresh Applications" [disabled]="appLoading()">
+                    <i class="fa-solid fa-arrows-rotate" [class.animate-spin]="appLoading()"></i>
                 </button>
             </div>
             <select id="app-status-filter"
@@ -704,7 +727,7 @@
         </div>
         }
 
-        @if (appLoading) {
+        @if (appLoading()) {
         <div class="flex items-center justify-center gap-3 p-16 bg-white rounded-2xl border border-gray-100 shadow-sm">
             <span
                 class="inline-block w-7 h-7 border-[3px] border-blue-200 border-t-blue-600 rounded-full animate-spin"></span>
@@ -864,8 +887,8 @@
                 </div>
                 <button (click)="loadClaims()"
                     class="p-2 rounded-xl text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition-all border border-transparent hover:border-blue-100"
-                    title="Refresh Claims" [disabled]="claimLoading">
-                    <i class="fa-solid fa-arrows-rotate" [class.animate-spin]="claimLoading"></i>
+                    title="Refresh Claims" [disabled]="claimLoading()">
+                    <i class="fa-solid fa-arrows-rotate" [class.animate-spin]="claimLoading()"></i>
                 </button>
             </div>
             <select id="claim-status-filter"
@@ -892,7 +915,7 @@
         </div>
         }
 
-        @if (claimLoading) {
+        @if (claimLoading()) {
         <div class="flex items-center justify-center gap-3 p-16 bg-white rounded-2xl border border-gray-100 shadow-sm">
             <span
                 class="inline-block w-7 h-7 border-[3px] border-blue-200 border-t-blue-600 rounded-full animate-spin"></span>
@@ -999,8 +1022,8 @@
             </div>
             <button (click)="loadIssuedPolicies(true)"
                 class="p-2 rounded-xl text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition-all border border-transparent hover:border-blue-100"
-                title="Refresh Policies" [disabled]="issuedLoading">
-                <i class="fa-solid fa-arrows-rotate" [class.animate-spin]="issuedLoading"></i>
+                title="Refresh Policies" [disabled]="issuedLoading()">
+                <i class="fa-solid fa-arrows-rotate" [class.animate-spin]="issuedLoading()"></i>
             </button>
         </div>
 
@@ -1011,7 +1034,7 @@
         </div>
         }
 
-        @if (issuedLoading) {
+        @if (issuedLoading()) {
         <div class="flex items-center justify-center gap-3 p-16 bg-white rounded-2xl border border-gray-100 shadow-sm">
             <span
                 class="inline-block w-7 h-7 border-[3px] border-blue-200 border-t-blue-600 rounded-full animate-spin"></span>
@@ -1101,6 +1124,23 @@
             </div>
         </div>
         }
+        }
+
+        <!-- ════ DASHBOARD TAB ════ -->
+
+        @if (activeTab === 'dashboard') {
+        <div class="flex items-start justify-between mb-7 gap-4">
+            <div>
+                <h1 class="text-2xl font-extrabold text-gray-900 tracking-tight mb-0.5">Admin Dashboard</h1>
+                <p class="text-sm text-gray-400">Financial overview and operational insights</p>
+            </div>
+        </div>
+        <app-admin-dashboard></app-admin-dashboard>
+        }
+
+        <!-- ════ FINANCIALS & PAYOUTS TAB ════ -->
+        @if (activeTab === 'payments') {
+        <app-admin-payments></app-admin-payments>
         }
     </main>
 </div>

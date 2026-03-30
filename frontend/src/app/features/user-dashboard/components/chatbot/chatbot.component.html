@@ -1,0 +1,34 @@
+<section class="chatbot-shell">
+  <header class="chatbot-header">
+    <div>
+      <h2>Swasthraksha Virtual Assistant</h2>
+      <p>Get policy recommendations, track claims, and manage payments.</p>
+    </div>
+    <button type="button" class="reset-btn" (click)="resetConversation()">Reset</button>
+  </header>
+
+
+  <div class="chat-window">
+    @for (message of messages(); track $index) {
+    <div class="bubble-wrap" [class.user]="message.role === 'user'" [class.assistant]="message.role === 'assistant'">
+      <div class="bubble">{{ message.text }}</div>
+    </div>
+    }
+
+    @if (sending()) {
+    <div class="bubble-wrap assistant">
+      <div class="bubble typing">Thinking...</div>
+    </div>
+    }
+  </div>
+
+  @if (error()) {
+  <p class="error-text">{{ error() }}</p>
+  }
+
+  <div class="composer">
+    <input type="text" [(ngModel)]="input" (keyup.enter)="sendMessage()" placeholder="Type your response..."
+      [disabled]="sending()" />
+    <button type="button" (click)="sendMessage()" [disabled]="sending() || !input.trim()">Send</button>
+  </div>
+</section>

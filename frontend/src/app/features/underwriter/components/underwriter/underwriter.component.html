@@ -1,4 +1,4 @@
-﻿<div class="flex h-screen font-sans overflow-hidden" style="background: #f0f7ff;">
+<div class="flex h-screen font-sans overflow-hidden" style="background: #f0f7ff;">
 
     <!-- â”€â”€ Sidebar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
     <aside class="w-64 flex-shrink-0 flex flex-col p-5 gap-1 overflow-y-auto relative"
@@ -199,6 +199,27 @@
                         }
                     </div>
                     }
+                    <!-- AI Insights -->
+                    @if (app.aiRemarks || app.systemRecommendation || app.aiFlagged) {
+                    <div class="col-span-2 flex flex-col gap-1.5 p-3 rounded-xl mt-1 border"
+                        [style]="app.aiFlagged 
+                            ? 'background:#fff1f2; border-color:#fda4af;' 
+                            : 'background:#f0fdfa; border-color:#5eead4;'">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-robot" [style.color]="app.aiFlagged ? '#e11d48' : '#0d9488'"></i>
+                            <span class="text-xs font-bold uppercase tracking-widest"
+                                [style.color]="app.aiFlagged ? '#e11d48' : '#0d9488'">
+                                AI Insights {{ app.aiFlagged ? '(Flagged)' : '' }}
+                            </span>
+                        </div>
+                        @if (app.systemRecommendation) {
+                        <p class="text-[0.75rem] font-bold text-gray-800">Recommendation: {{ app.systemRecommendation }}</p>
+                        }
+                        @if (app.aiRemarks) {
+                        <p class="text-xs text-gray-600 leading-snug">{{ app.aiRemarks }}</p>
+                        }
+                    </div>
+                    }
                 </div>
                 <!-- Actions -->
                 <div class="grid grid-cols-2 gap-3 mt-auto">
@@ -320,11 +341,16 @@
                                 number
                                 }}</td>
                             <td class="px-4 py-3.5">
-                                <span class="text-xs font-bold px-2 py-1 rounded-full" [style]="(app.riskScore ?? 0) > 0.5
-                                        ? 'background:#fef2f2; color:#dc2626;'
-                                        : 'background:#ecfdf5; color:#059669;'">
-                                    {{ app.riskScore ? app.riskScore.toFixed(2) : 'N/A' }}
-                                </span>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-bold px-2 py-1 rounded-full" [style]="(app.riskScore ?? 0) > 0.5
+                                            ? 'background:#fef2f2; color:#dc2626;'
+                                            : 'background:#ecfdf5; color:#059669;'">
+                                        {{ app.riskScore ? app.riskScore.toFixed(2) : 'N/A' }}
+                                    </span>
+                                    @if (app.aiFlagged) {
+                                        <i class="fa-solid fa-robot text-red-600 cursor-help" [title]="app.aiRemarks ? 'AI Flagged: ' + app.aiRemarks : 'Flagged by AI'"></i>
+                                    }
+                                </div>
                             </td>
                             <td class="px-4 py-3.5">
                                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold"
@@ -344,4 +370,11 @@
         }
         }
     </main>
+
+    <app-rejection-modal
+        [isOpen]="isRejectionModalOpen"
+        [application]="applicationToReject"
+        (close)="closeRejectionModal()"
+        (confirm)="confirmRejection($event)">
+    </app-rejection-modal>
 </div>

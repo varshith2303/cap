@@ -7,20 +7,22 @@ import {
 } from '../../services/admin.service';
 import { AuthService } from '../../../../services/auth.service';
 import { claimsOfficerGuard } from '../../../../guards/claims-officer.guard';
+import { AdminPaymentsComponent } from '../admin-payments/admin-payments.component';
+import { AdminDashboardComponent } from '../admin-dashboard/admin-dashboard.component';
 
 @Component({
     selector: 'app-admin',
     standalone: true,
-    imports: [CommonModule, FormsModule],
+    imports: [CommonModule, FormsModule, AdminPaymentsComponent, AdminDashboardComponent],
     templateUrl: './admin.component.html',
     styleUrl: './admin.component.css'
 })
 export class AdminComponent implements OnInit {
-    activeTab: 'policies' | 'underwriters' | 'claims-officers' | 'applications' | 'claims' | 'issued-policies' = 'policies';
+    activeTab: 'dashboard' | 'policies' | 'underwriters' | 'claims-officers' | 'applications' | 'claims' | 'issued-policies' | 'payments' = 'policies';
 
     // ── Policies ──────────────────────────────────────────────────
     policies = signal<Policy[]>([]);
-    policyLoading = false;
+    policyLoading = signal(false);
     policyError = '';
     policySuccess = '';
     showPolicyForm = false;
@@ -29,21 +31,21 @@ export class AdminComponent implements OnInit {
 
     // ── Underwriters ──────────────────────────────────────────────
     underwriterForm: Underwriter = this.emptyUnderwriter();
-    underwriterLoading = false;
+    underwriterLoading = signal(false);
     underwriterError = '';
     underwriterSuccess = '';
     underwriters = signal<Underwriter[]>([]);
 
     // ── Claims Officers ───────────────────────────────────────────
     claimsOfficerForm: Underwriter = this.emptyUnderwriter();
-    claimsOfficerLoading = false;
+    claimsOfficerLoading = signal(false);
     claimsOfficerError = '';
     claimsOfficerSuccess = signal<string>('');
     claimsOfficers = signal<Underwriter[]>([]);
 
     // ── Applications ──────────────────────────────────────────────
     applications = signal<ApplicationSummary[]>([]);
-    appLoading = false;
+    appLoading = signal(false);
     appError = '';
     appSuccess = '';
 
@@ -54,7 +56,7 @@ export class AdminComponent implements OnInit {
 
     // ── Claims ────────────────────────────────────────────────────
     claims = signal<Claim[]>([]);
-    claimLoading = false;
+    claimLoading = signal(false);
     claimError = '';
     claimSuccess = '';
 
@@ -65,7 +67,7 @@ export class AdminComponent implements OnInit {
 
     // ── Issued Policies ───────────────────────────────────────────
     issuedPolicies = signal<IssuedPolicy[]>([]);
-    issuedLoading = false;
+    issuedLoading = signal(false);
     issuedError = '';
 
     // Status filters
@@ -96,7 +98,7 @@ export class AdminComponent implements OnInit {
         this.router.navigate(['/login']);
     }
 
-    setTab(tab: 'policies' | 'underwriters' | 'claims-officers' | 'applications' | 'claims' | 'issued-policies'): void {
+    setTab(tab: 'dashboard' | 'policies' | 'underwriters' | 'claims-officers' | 'applications' | 'claims' | 'issued-policies' | 'payments'): void {
         if (this.activeTab === tab) return;
         this.activeTab = tab;
         this.clearMessages();
@@ -118,10 +120,10 @@ export class AdminComponent implements OnInit {
 
     // ── Policy Methods ────────────────────────────────────────────
     loadPolicies(): void {
-        this.policyLoading = true;
+        this.policyLoading.set(true);
         this.adminService.getAllPolicies().subscribe({
-            next: (data) => { this.policies.set(data); this.policyLoading = false; },
-            error: () => { this.policyError = 'Failed to load policies.'; this.policyLoading = false; }
+            next: (data) => { this.policies.set(data); this.policyLoading.set(false); },
+            error: () => { this.policyError = 'Failed to load policies.'; this.policyLoading.set(false); }
         });
     }
 
@@ -159,7 +161,7 @@ export class AdminComponent implements OnInit {
         if (this.policyForm.minCoverage <= 0 || this.policyForm.maxCoverage <= 0) { this.policyError = 'Coverage amounts must be greater than zero.'; return; }
         if (this.policyForm.maxCoverage <= this.policyForm.minCoverage) { this.policyError = 'Maximum coverage must be greater than minimum coverage.'; return; }
 
-        this.policyLoading = true;
+        this.policyLoading.set(true);
         const obs = this.editingPolicy
             ? this.adminService.updatePolicy(this.editingPolicy.id!, this.policyForm)
             : this.adminService.addPolicy(this.policyForm);
@@ -171,7 +173,7 @@ export class AdminComponent implements OnInit {
                 this.editingPolicy = null;
                 this.loadPolicies();
             },
-            error: (err) => { this.policyError = err.error?.message || 'Operation failed.'; this.policyLoading = false; }
+            error: (err) => { this.policyError = err.error?.message || 'Operation failed.'; this.policyLoading.set(false); }
         });
     }
 
@@ -197,26 +199,26 @@ export class AdminComponent implements OnInit {
 
     // ── Underwriter Methods ───────────────────────────────────────
     loadUnderwriters(): void {
-        this.underwriterLoading = true;
+        this.underwriterLoading.set(true);
         this.adminService.getUnderwriters().subscribe({
-            next: (data) => { this.underwriters.set(data); this.underwriterLoading = false; },
-            error: () => { this.underwriterLoading = false; }
+            next: (data) => { this.underwriters.set(data); this.underwriterLoading.set(false); },
+            error: () => { this.underwriterLoading.set(false); }
         });
     }
 
     addUnderwriter(): void {
-        this.underwriterLoading = true;
+        this.underwriterLoading.set(true);
         this.clearMessages();
         this.adminService.addUnderwriter(this.underwriterForm).subscribe({
             next: () => {
                 this.underwriterSuccess = `Underwriter "${this.underwriterForm.username}" created successfully!`;
                 this.underwriterForm = this.emptyUnderwriter();
-                this.underwriterLoading = false;
+                this.underwriterLoading.set(false);
                 this.loadUnderwriters();
             },
             error: () => {
                 this.underwriterError = 'Failed to create underwriter. Email may already exist.';
-                this.underwriterLoading = false;
+                this.underwriterLoading.set(false);
             }
         });
     }
@@ -236,26 +238,26 @@ export class AdminComponent implements OnInit {
 
     // ── Claims Officer Methods ────────────────────────────────────
     loadClaimsOfficers(): void {
-        this.claimsOfficerLoading = true;
+        this.claimsOfficerLoading.set(true);
         this.adminService.getClaimsOfficers().subscribe({
-            next: (data) => { this.claimsOfficers.set(data); this.claimsOfficerLoading = false; },
-            error: () => { this.claimsOfficerLoading = false; }
+            next: (data) => { this.claimsOfficers.set(data); this.claimsOfficerLoading.set(false); },
+            error: () => { this.claimsOfficerLoading.set(false); }
         });
     }
 
     addClaimsOfficer(): void {
-        this.claimsOfficerLoading = true;
+        this.claimsOfficerLoading.set(true);
         this.clearMessages();
         this.adminService.addClaimsOfficer(this.claimsOfficerForm).subscribe({
             next: () => {
                 this.claimsOfficerSuccess.set(`Claims Officer "${this.claimsOfficerForm.username}" created successfully!`);
                 this.claimsOfficerForm = this.emptyUnderwriter();
-                this.claimsOfficerLoading = false;
+                this.claimsOfficerLoading.set(false);
                 this.loadClaimsOfficers();
             },
             error: () => {
                 this.claimsOfficerError = 'Failed to create claims officer. Email may already exist.';
-                this.claimsOfficerLoading = false;
+                this.claimsOfficerLoading.set(false);
             }
         });
     }
@@ -279,11 +281,11 @@ export class AdminComponent implements OnInit {
 
     // ── Application Methods ───────────────────────────────────────
     loadApplications(force = false): void {
-        if (!force && this.applications().length > 0 && this.appLoading) return;
-        this.appLoading = true;
+        if (!force && this.applications().length > 0 && this.appLoading()) return;
+        this.appLoading.set(true);
         this.adminService.getAllApplications().subscribe({
-            next: (data) => { this.applications.set(data); this.appLoading = false; },
-            error: () => { this.appError = 'Failed to load applications.'; this.appLoading = false; }
+            next: (data) => { this.applications.set(data); this.appLoading.set(false); },
+            error: () => { this.appError = 'Failed to load applications.'; this.appLoading.set(false); }
         });
         if (this.underwriters().length === 0) this.loadUnderwriters();
     }
@@ -324,10 +326,10 @@ export class AdminComponent implements OnInit {
 
     // ── Claim Methods ─────────────────────────────────────────────
     loadClaims(): void {
-        this.claimLoading = true;
+        this.claimLoading.set(true);
         this.adminService.getAllClaims().subscribe({
-            next: (data) => { this.claims.set(data); this.claimLoading = false; },
-            error: () => { this.claimError = 'Failed to load claims.'; this.claimLoading = false; }
+            next: (data) => { this.claims.set(data); this.claimLoading.set(false); },
+            error: () => { this.claimError = 'Failed to load claims.'; this.claimLoading.set(false); }
         });
         if (this.claimsOfficers().length === 0) this.loadClaimsOfficers();
     }
@@ -394,11 +396,11 @@ export class AdminComponent implements OnInit {
 
     // ── Issued Policies ───────────────────────────────────────────
     loadIssuedPolicies(force = false): void {
-        if (!force && this.issuedPolicies().length > 0 && this.issuedLoading) return;
-        this.issuedLoading = true;
+        if (!force && this.issuedPolicies().length > 0 && this.issuedLoading()) return;
+        this.issuedLoading.set(true);
         this.adminService.getAllIssuedPolicies().subscribe({
-            next: (data) => { this.issuedPolicies.set(data); this.issuedLoading = false; },
-            error: () => { this.issuedError = 'Failed to load issued policies.'; this.issuedLoading = false; }
+            next: (data) => { this.issuedPolicies.set(data); this.issuedLoading.set(false); },
+            error: () => { this.issuedError = 'Failed to load issued policies.'; this.issuedLoading.set(false); }
         });
     }
 }

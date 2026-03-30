@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Welcome to Swasthraksha</title>
+</head>
+<body style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 20px;">
+    <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.05);">
+        <h2 style="color: #1d4ed8; margin-top: 0;">Welcome to Swasthraksha!</h2>
+        <p>Dear <strong th:text="${userName}">User</strong>,</p>
+        <p>Thank you for registering an account with Swasthraksha, your trusted health insurance partner. We are excited to have you on board.</p>
+        <p>You can now log in, explore our policies, apply for health insurance coverage, and manage all your claims seamlessly from our digital dashboard.</p>
+        
+        <a href="http://localhost:4200/login" style="display: inline-block; background-color: #1d4ed8; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; margin-top: 20px;">Log in to Your Dashboard</a>
+        
+        <p style="margin-top: 30px; font-size: 12px; color: #888888;">
+            If you did not create this account, please immediately contact our support team.<br>
+            &copy; 2026 Swasthraksha Health Insurance
+        </p>
+    </div>
+</body>
+</html>

@@ -12,8 +12,8 @@ import { AdminService, Claim, Underwriter } from '../../services/admin.service';
 export class AdminClaimsComponent implements OnInit {
     claims = signal<Claim[]>([]);
     claimsOfficers = signal<Underwriter[]>([]);
-    loading = false;
-    error = '';
+    loading = signal(false);
+    error = '';;
     success = '';
     statusFilter = 'ALL';
 
@@ -29,10 +29,10 @@ export class AdminClaimsComponent implements OnInit {
     }
 
     load(): void {
-        this.loading = true;
+        this.loading.set(true);
         this.adminService.getAllClaims().subscribe({
-            next: (data) => { this.claims.set(data); this.loading = false; },
-            error: () => { this.error = 'Failed to load claims.'; this.loading = false; }
+            next: (data) => { this.claims.set(data); this.loading.set(false); },
+            error: () => { this.error = 'Failed to load claims.'; this.loading.set(false); }
         });
     }
 

@@ -1,5 +1,74 @@
 <div class="flex h-screen font-sans overflow-hidden" style="background: #f0f7ff;">
 
+    <!-- ── Rejection Reason Modal ──────────────────────── -->
+    @if (showRejectionModal && pendingRejectClaim) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4"
+        style="background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px);">
+        <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden"
+            style="border: 1px solid #fecaca; animation: slideUp 0.18s ease-out;">
+
+            <!-- Modal Header -->
+            <div class="flex items-center gap-3 px-6 py-5"
+                style="background: linear-gradient(135deg, #fef2f2, #fff5f5); border-bottom: 1px solid #fecaca;">
+                <div class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
+                    style="background: #fef2f2; border: 1.5px solid #fecaca;">
+                    <i class="fa-solid fa-ban text-sm" style="color: #dc2626;"></i>
+                </div>
+                <div>
+                    <h3 class="text-sm font-bold text-gray-900 mb-0.5">Reject Claim</h3>
+                    <p class="text-xs text-gray-500 font-mono">{{ pendingRejectClaim!.claimNumber }}</p>
+                </div>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="px-6 py-5 flex flex-col gap-4">
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-xs font-bold text-gray-700 uppercase tracking-wider"
+                        for="rejectionReasonTextarea">
+                        Rejection Reason <span class="text-red-500">*</span>
+                    </label>
+                    <textarea
+                        id="rejectionReasonTextarea"
+                        rows="4"
+                        [(ngModel)]="rejectionReasonInput"
+                        placeholder="Please provide a clear reason why this claim is being rejected..."
+                        class="rejection-textarea w-full px-3.5 py-2.5 rounded-xl text-sm text-gray-900 outline-none resize-none transition-all"
+                        style="background: #fafafa; border: 1.5px solid #e5e7eb;"></textarea>
+                    <p class="text-xs text-gray-400">This reason will be emailed to the claimant and displayed in their claims history.</p>
+                </div>
+
+                @if (rejectError) {
+                <div class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-medium"
+                    style="background: #fef2f2; border: 1px solid #fecaca; color: #dc2626;">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    {{ rejectError }}
+                </div>
+                }
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="flex items-center justify-end gap-3 px-6 py-4"
+                style="background: #fafafa; border-top: 1px solid #f3f4f6;">
+                <button
+                    id="cancel-reject-btn"
+                    class="px-4 py-2 rounded-xl text-xs font-semibold text-gray-600 border border-gray-200 hover:bg-gray-100 transition-all"
+                    (click)="cancelReject()">Cancel</button>
+                <button
+                    id="confirm-reject-btn"
+                    class="px-5 py-2 rounded-xl text-xs font-bold text-white transition-all shadow-sm"
+                    [disabled]="!rejectionReasonInput.trim()"
+                    [style]="rejectionReasonInput.trim()
+                        ? 'background: linear-gradient(135deg,#dc2626,#b91c1c); box-shadow: 0 4px 12px rgba(220,38,38,0.3); cursor:pointer;'
+                        : 'background: #fca5a5; cursor: not-allowed;'"
+                    (click)="confirmReject()">
+                    <i class="fa-solid fa-ban mr-1.5 text-[10px]"></i>
+                    Confirm Rejection
+                </button>
+            </div>
+        </div>
+    </div>
+    }
+
     <!-- â”€â”€ Sidebar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
     <aside class="w-64 flex-shrink-0 flex flex-col p-5 gap-1 overflow-y-auto relative"
         style="background: linear-gradient(160deg, #dbeafe 0%, #bfdbfe 45%, #93c5fd 100%); border-right: 1px solid rgba(255,255,255,0.5);">
@@ -148,8 +217,8 @@
                     <div class="flex flex-col">
                         <span
                             class="text-[0.6rem] font-bold text-gray-400 uppercase tracking-widest">Policyholder</span>
-                        <span class="text-xs font-bold text-gray-800">{{ claim.claimant.username }}</span>
-                        <span class="text-[0.65rem] text-gray-500">{{ claim.claimant.email }}</span>
+                        <span class="text-xs font-bold text-gray-800">{{ claim.claimantUsername }}</span>
+                        <span class="text-[0.65rem] text-gray-500">{{ claim.claimantEmail }}</span>
                     </div>
                     <div class="flex flex-col text-right">
                         <span class="text-[0.6rem] font-bold text-gray-400 uppercase tracking-widest">Amount
@@ -173,10 +242,165 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-3">
+                <!-- Unified AI Fraud Analysis UI -->
+                <div class="unified-ai-panel shadow-sm">
+                    @if (!unifiedAnalysis()[claim.id] && !isAnalyzingUnified()[claim.id]) {
                     <button
+                        (click)="analyzeClaimUnified(claim)"
+                        class="ai-trigger-btn group relative overflow-hidden">
+                        <div class="absolute inset-0 bg-white opacity-0 group-hover:opacity-20 transition-opacity duration-300 pointer-events-none"></div>
+                        <i class="fa-solid fa-wand-magic-sparkles mr-2 group-hover:animate-pulse"></i>
+                        <span class="relative z-10 transition-transform duration-300 group-hover:translate-x-1 inline-block">Run Unified AI Fraud Analysis</span>
+                        <div class="absolute inset-0 rounded-xl shimmer-effect opacity-0 group-hover:opacity-100 pointer-events-none"></div>
+                    </button>
+                    }
+
+                    @if (isAnalyzingUnified()[claim.id]) {
+                    <div class="ai-loading-state">
+                        <span class="ai-spinner shadow-lg shadow-purple-500/50"></span>
+                        <div class="flex flex-col">
+                            <span class="font-bold tracking-wide">Analyzing Patterns & Documents</span>
+                            <span class="text-[10px] opacity-70 mt-0.5">Orchestrating Gemini Vision & Fraud Logic...</span>
+                        </div>
+                    </div>
+                    }
+
+                    @if (unifiedAnalysisError()[claim.id]) {
+                    <div class="ai-error-state shadow-lg">
+                        <i class="fa-solid fa-circle-exclamation mr-2 animate-bounce"></i>
+                        {{ unifiedAnalysisError()[claim.id] }}
+                    </div>
+                    }
+
+                    @if (unifiedAnalysis()[claim.id]) {
+                    <div class="ai-result-content">
+                        <!-- Result Header -->
+                        <div class="flex items-center justify-between mb-5 pb-3 border-b border-indigo-400 border-opacity-30">
+                            <div class="flex items-center gap-2">
+                                <div class="w-6 h-6 rounded-full bg-indigo-500 flex items-center justify-center shadow-[0_0_10px_rgba(99,102,241,0.5)]">
+                                    <i class="fa-solid fa-robot text-[10px] text-white"></i>
+                                </div>
+                                <span class="text-[11px] font-black uppercase tracking-widest text-indigo-50">AI Analysis Result</span>
+                            </div>
+                            <div class="flex items-center gap-2 animate-pulse">
+                                <span class="text-[9px] font-bold px-2 py-0.5 rounded-full text-indigo-100 italic" *ngIf="unifiedAnalysis()[claim.id].llmAnalysisAvailable" style="background: linear-gradient(90deg, #4f46e5, #7c3aed); border: 1px solid rgba(255,255,255,0.2);">
+                                    GEMINI VISION ACTIVE
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Top Score & Stats -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+                            <!-- Fraud Score Gauge -->
+                            <div class="ai-stat-card col-span-1 flex flex-col items-center justify-center py-3 relative overflow-hidden">
+                                <div class="absolute inset-0 bg-indigo-500 opacity-10 mix-blend-overlay"></div>
+                                <div class="relative w-16 h-16 flex items-center justify-center z-10">
+                                    <svg class="w-full h-full transform -rotate-90">
+                                        <circle cx="32" cy="32" r="28" stroke="currentColor" stroke-width="4" fill="transparent" class="text-white opacity-10"></circle>
+                                        <circle cx="32" cy="32" r="28" stroke="currentColor" stroke-width="4" fill="transparent"
+                                            [style.color]="getScoreColor(unifiedAnalysis()[claim.id].fraudScore)"
+                                            stroke-dasharray="175.9"
+                                            [style.stroke-dashoffset]="175.9 - (175.9 * unifiedAnalysis()[claim.id].fraudScore / 100)"
+                                            class="transition-all duration-1000 ease-out drop-shadow-lg"
+                                            style="filter: drop-shadow(0 0 4px currentColor);"></circle>
+                                    </svg>
+                                    <span class="absolute text-sm font-black text-white glow-text">{{ unifiedAnalysis()[claim.id].fraudScore }}</span>
+                                </div>
+                                <span class="text-[9px] font-bold uppercase mt-2 text-indigo-200 tracking-wider z-10">Fraud Score</span>
+                            </div>
+
+                            <!-- Risk Level & Decision -->
+                            <div class="ai-stat-card col-span-2 flex flex-col justify-center gap-3 px-4 relative overflow-hidden">
+                                <div class="absolute inset-0 bg-indigo-500 opacity-5 mix-blend-overlay"></div>
+                                <div class="flex items-center justify-between z-10">
+                                    <span class="text-[10px] font-bold uppercase text-indigo-200 tracking-wider flex items-center gap-2"><i class="fa-solid fa-gauge-high text-[10px]"></i> Risk Level</span>
+                                    <span class="text-[10px] font-black px-2.5 py-1 rounded-md shadow-[0_4px_10px_rgba(0,0,0,0.2)]"
+                                        [style.background]="getRiskColor(unifiedAnalysis()[claim.id].riskLevel)"
+                                        style="color: white; border: 1px solid rgba(255,255,255,0.2);">
+                                        {{ unifiedAnalysis()[claim.id].riskLevel }}
+                                    </span>
+                                </div>
+                                <div class="flex items-center justify-between z-10">
+                                    <span class="text-[10px] font-bold uppercase text-indigo-200 tracking-wider flex items-center gap-2"><i class="fa-solid fa-clipboard-check text-[10px]"></i> Recommendation</span>
+                                    <span class="text-[11px] font-black" [style.color]="unifiedAnalysis()[claim.id].finalDecision === 'REJECTED' ? '#f87171' : '#4ade80'">
+                                        {{ unifiedAnalysis()[claim.id].finalDecision }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Explanation -->
+                        <div class="ai-explanation-box mb-4">
+                            <div class="flex items-center gap-1.5 mb-2">
+                                <i class="fa-solid fa-list-ol text-indigo-300 text-[10px]"></i>
+                                <span class="text-[10px] font-bold uppercase text-indigo-300 tracking-wider">Executive Summary</span>
+                            </div>
+                            <p class="text-[12px] text-indigo-50 leading-relaxed font-medium">
+                                {{ unifiedAnalysis()[claim.id].explanation }}
+                            </p>
+                        </div>
+
+                        <!-- Detected Patterns -->
+                        <div class="mb-4">
+                            <div class="flex items-center gap-1.5 mb-2.5">
+                                <i class="fa-solid fa-magnifying-glass-chart text-indigo-300 text-[10px]"></i>
+                                <span class="text-[10px] font-bold uppercase text-indigo-300 tracking-wider">Detected Fraud Signals</span>
+                            </div>
+                            <div class="flex flex-col gap-2">
+                                @for (pattern of unifiedAnalysis()[claim.id].detectedPatterns; track pattern.pattern) {
+                                <div class="pattern-item group/pattern">
+                                    <div class="flex items-start justify-between gap-3">
+                                        <div class="flex flex-col">
+                                            <span class="text-[11px] font-bold text-amber-100 group-hover/pattern:text-white transition-colors">{{ pattern.pattern }}</span>
+                                            <p class="text-[10px] text-indigo-100 opacity-80 leading-snug mt-1">{{ pattern.detail }}</p>
+                                        </div>
+                                        <span class="flex-shrink-0 text-[10px] font-black px-2 py-0.5 rounded bg-amber-500 bg-opacity-30 text-amber-200 border border-amber-500/50 shadow-[0_0_8px_rgba(245,158,11,0.2)]">
+                                            +{{ pattern.riskContribution }}
+                                        </span>
+                                    </div>
+                                </div>
+                                }
+                                @if (unifiedAnalysis()[claim.id].documentDiscrepancyFound) {
+                                <div class="pattern-item" style="border-left-color: #ef4444; background: rgba(239, 68, 68, 0.1);">
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-5 h-5 rounded-full bg-red-500/20 flex items-center justify-center animate-pulse">
+                                            <i class="fa-solid fa-file-circle-exclamation text-red-400 text-[10px]"></i>
+                                        </div>
+                                        <span class="text-[11px] font-bold text-red-200 uppercase tracking-wide">Critical Document Discrepancy Found</span>
+                                    </div>
+                                </div>
+                                }
+                                @if (unifiedAnalysis()[claim.id].detectedPatterns.length === 0 && !unifiedAnalysis()[claim.id].documentDiscrepancyFound) {
+                                <div class="flex items-center gap-2 py-2 px-3 bg-emerald-900/40 rounded-lg border border-emerald-500/30">
+                                    <i class="fa-solid fa-shield-check text-emerald-400"></i>
+                                    <span class="text-[11px] text-emerald-200 font-medium">No significant fraud patterns detected.</span>
+                                </div>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- Recommended Action -->
+                        <div class="ai-action-box relative overflow-hidden">
+                            <div class="absolute inset-0 bg-gradient-to-r from-emerald-500/10 to-teal-500/10 pointer-events-none"></div>
+                            <div class="flex items-center gap-2 mb-2 relative z-10">
+                                <div class="w-6 h-6 rounded-full bg-emerald-500/20 flex items-center justify-center shadow-[0_0_10px_rgba(16,185,129,0.2)]">
+                                    <i class="fa-solid fa-shield-halved text-emerald-300 text-[10px]"></i>
+                                </div>
+                                <span class="text-[10px] font-bold uppercase text-emerald-200 tracking-wider">Recommended Next Steps</span>
+                            </div>
+                            <p class="text-[12px] text-emerald-50 font-semibold leading-relaxed relative z-10 pl-8">
+                                {{ unifiedAnalysis()[claim.id].recommendedAction }}
+                            </p>
+                        </div>
+                    </div>
+                    }
+                </div>
+
+
+                <div class="grid grid-cols-2 gap-3 pt-2">
+                    <button id="reject-claim-btn-{{ claim.id }}"
                         class="flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold text-red-600 border border-red-200 hover:bg-red-50 transition-all shadow-sm"
-                        (click)="verifyClaim(claim, false)">
+                        (click)="openRejectModal(claim)">
                         <i class="fa-solid fa-ban text-[10px]"></i> Reject Claim
                     </button>
                     <button
@@ -249,8 +473,8 @@
                             <span class="font-mono text-xs font-bold text-blue-700">{{ c.claimNumber }}</span>
                         </td>
                         <td class="px-4 py-3.5">
-                            <div class="text-xs font-bold text-gray-800">{{ c.claimant.username }}</div>
-                            <div class="text-[0.65rem] text-gray-400">{{ c.claimant.email }}</div>
+                            <div class="text-xs font-bold text-gray-800">{{ c.claimantUsername }}</div>
+                            <div class="text-[0.65rem] text-gray-400">{{ c.claimantEmail }}</div>
                         </td>
                         <td class="px-4 py-3.5 font-bold text-gray-700">₹{{ c.claimAmount | number }}</td>
                         <td class="px-4 py-3.5">
